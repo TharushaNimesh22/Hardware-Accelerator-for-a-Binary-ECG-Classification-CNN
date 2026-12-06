@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Sat Nov 21 22:50:42 2026
+Quartus Prime Version : 22.1std.0 Build 915 10/25/2022 SC Lite Edition
+Revision Name : ecg_soc
+Top-level Entity Name : de2_115_top
+Family : Cyclone IV E
+Total logic elements : 12,507
+    Total combinational functions : 11,076
+    Dedicated logic registers : 6,405
+Total registers : 6405
+Total pins : 36
+Total virtual pins : 0
+Total memory bits : 1,249,354
+Embedded Multiplier 9-bit elements : 26
+Total PLLs : 0

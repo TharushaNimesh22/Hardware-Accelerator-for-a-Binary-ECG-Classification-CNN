@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sat Nov 21 15:59:31 2026
+Quartus Prime Version : 22.1std.0 Build 915 10/25/2022 SC Lite Edition
+Revision Name : cnn_accel_synth
+Top-level Entity Name : cnn_accel
+Family : Cyclone IV E
+Device : EP4CE115F29C7
+Timing Models : Final
+Total logic elements : 4,312 / 114,480 ( 4 % )
+    Total combinational functions : 3,748 / 114,480 ( 3 % )
+    Dedicated logic registers : 1,900 / 114,480 ( 2 % )
+Total registers : 1900
+Total pins : 1 / 529 ( < 1 % )
+Total virtual pins : 157
+Total memory bits : 198,730 / 3,981,312 ( 5 % )
+Embedded Multiplier 9-bit elements : 16 / 532 ( 3 % )
+Total PLLs : 0 / 4 ( 0 % )

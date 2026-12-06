@@ -1,0 +1,39 @@
+
+State Machine - |cnn_accel|tstate
+Name tstate.T_NEXT tstate.T_WR tstate.T_FC tstate.T_CONV tstate.T_FE tstate.T_BEAT tstate.T_LOAD tstate.T_IDLE 
+tstate.T_IDLE 0 0 0 0 0 0 0 0 
+tstate.T_LOAD 0 0 0 0 0 0 1 1 
+tstate.T_BEAT 0 0 0 0 0 1 0 1 
+tstate.T_FE 0 0 0 0 1 0 0 1 
+tstate.T_CONV 0 0 0 1 0 0 0 1 
+tstate.T_FC 0 0 1 0 0 0 0 1 
+tstate.T_WR 0 1 0 0 0 0 0 1 
+tstate.T_NEXT 1 0 0 0 0 0 0 1 
+
+State Machine - |cnn_accel|cnn_fc:u_fc|state
+Name state.S_DRAIN state.S_RUN state.S_P3 state.S_P2 state.S_P1 state.S_P0 state.S_IDLE 
+state.S_IDLE 0 0 0 0 0 0 0 
+state.S_P0 0 0 0 0 0 1 1 
+state.S_P1 0 0 0 0 1 0 1 
+state.S_P2 0 0 0 1 0 0 1 
+state.S_P3 0 0 1 0 0 0 1 
+state.S_RUN 0 1 0 0 0 0 1 
+state.S_DRAIN 1 0 0 0 0 0 1 
+
+State Machine - |cnn_accel|cnn_conv:u_conv|state
+Name state.S_DRAIN state.S_RUN state.S_P3 state.S_P2 state.S_P1 state.S_P0 state.S_IDLE 
+state.S_IDLE 0 0 0 0 0 0 0 
+state.S_P0 0 0 0 0 0 1 1 
+state.S_P1 0 0 0 0 1 0 1 
+state.S_P2 0 0 0 1 0 0 1 
+state.S_P3 0 0 1 0 0 0 1 
+state.S_RUN 0 1 0 0 0 0 1 
+state.S_DRAIN 1 0 0 0 0 0 1 
+
+State Machine - |cnn_accel|cnn_frontend:u_fe|state
+Name state.S_WIN state.S_FETCH state.S_LOAD state.S_IDLE state.S_QUANT 
+state.S_IDLE 0 0 0 0 0 
+state.S_LOAD 0 0 1 1 0 
+state.S_FETCH 0 1 0 1 0 
+state.S_WIN 1 0 0 1 0 
+state.S_QUANT 0 0 0 1 1 

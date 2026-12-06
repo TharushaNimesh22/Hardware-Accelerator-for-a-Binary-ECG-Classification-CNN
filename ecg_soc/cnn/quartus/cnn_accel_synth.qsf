@@ -1,0 +1,36 @@
+# Stand-alone synthesis of the CNN accelerator (step 3.7) - cost and Fmax only.
+# All accelerator ports except clk are VIRTUAL PINS (internal placeholders, not FPGA pins),
+# so the result reflects the accelerator itself, as it will sit inside the SoC.
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE115F29C7
+set_global_assignment -name TOP_LEVEL_ENTITY cnn_accel
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name VERILOG_FILE ../rtl/mac_unit.v
+set_global_assignment -name VERILOG_FILE ../rtl/requant.v
+set_global_assignment -name VERILOG_FILE ../rtl/cnn_frontend.v
+set_global_assignment -name VERILOG_FILE ../rtl/cnn_conv.v
+set_global_assignment -name VERILOG_FILE ../rtl/cnn_fc.v
+set_global_assignment -name VERILOG_FILE ../rtl/cnn_accel.v
+set_global_assignment -name SDC_FILE cnn_accel_synth.sdc
+set_location_assignment PIN_Y2 -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name VIRTUAL_PIN ON -to rst
+set_instance_assignment -name VIRTUAL_PIN ON -to s_sel
+set_instance_assignment -name VIRTUAL_PIN ON -to s_we
+set_instance_assignment -name VIRTUAL_PIN ON -to s_addr[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to s_wdata[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to s_rdata[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to irq_done
+set_instance_assignment -name VIRTUAL_PIN ON -to m_req
+set_instance_assignment -name VIRTUAL_PIN ON -to m_we
+set_instance_assignment -name VIRTUAL_PIN ON -to m_addr[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to m_wdata[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to m_gnt
+set_instance_assignment -name VIRTUAL_PIN ON -to m_rdata[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to m_rvalid
+
+set_global_assignment -name LAST_QUARTUS_VERSION "22.1std.0 Lite Edition"
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top

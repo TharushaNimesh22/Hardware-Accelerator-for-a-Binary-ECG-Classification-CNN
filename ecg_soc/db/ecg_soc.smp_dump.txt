@@ -1,0 +1,56 @@
+
+State Machine - |de2_115_top|soc:u_soc|cnn_accel:cnn|tstate
+Name tstate.T_NEXT tstate.T_WR tstate.T_FC tstate.T_CONV tstate.T_FE tstate.T_BEAT tstate.T_LOAD tstate.T_IDLE 
+tstate.T_IDLE 0 0 0 0 0 0 0 0 
+tstate.T_LOAD 0 0 0 0 0 0 1 1 
+tstate.T_BEAT 0 0 0 0 0 1 0 1 
+tstate.T_FE 0 0 0 0 1 0 0 1 
+tstate.T_CONV 0 0 0 1 0 0 0 1 
+tstate.T_FC 0 0 1 0 0 0 0 1 
+tstate.T_WR 0 1 0 0 0 0 0 1 
+tstate.T_NEXT 1 0 0 0 0 0 0 1 
+
+State Machine - |de2_115_top|soc:u_soc|cnn_accel:cnn|cnn_fc:u_fc|state
+Name state.S_DRAIN state.S_RUN state.S_P3 state.S_P2 state.S_P1 state.S_P0 state.S_IDLE 
+state.S_IDLE 0 0 0 0 0 0 0 
+state.S_P0 0 0 0 0 0 1 1 
+state.S_P1 0 0 0 0 1 0 1 
+state.S_P2 0 0 0 1 0 0 1 
+state.S_P3 0 0 1 0 0 0 1 
+state.S_RUN 0 1 0 0 0 0 1 
+state.S_DRAIN 1 0 0 0 0 0 1 
+
+State Machine - |de2_115_top|soc:u_soc|cnn_accel:cnn|cnn_conv:u_conv|state
+Name state.S_DRAIN state.S_RUN state.S_P3 state.S_P2 state.S_P1 state.S_P0 state.S_IDLE 
+state.S_IDLE 0 0 0 0 0 0 0 
+state.S_P0 0 0 0 0 0 1 1 
+state.S_P1 0 0 0 0 1 0 1 
+state.S_P2 0 0 0 1 0 0 1 
+state.S_P3 0 0 1 0 0 0 1 
+state.S_RUN 0 1 0 0 0 0 1 
+state.S_DRAIN 1 0 0 0 0 0 1 
+
+State Machine - |de2_115_top|soc:u_soc|cnn_accel:cnn|cnn_frontend:u_fe|state
+Name state.S_WIN state.S_FETCH state.S_LOAD state.S_IDLE state.S_QUANT 
+state.S_IDLE 0 0 0 0 0 
+state.S_LOAD 0 0 1 1 0 
+state.S_FETCH 0 1 0 1 0 
+state.S_WIN 1 0 0 1 0 
+state.S_QUANT 0 0 0 1 1 
+
+State Machine - |de2_115_top|soc:u_soc|picorv32:cpu|mem_wordsize
+Name mem_wordsize.00 mem_wordsize.10 mem_wordsize.01 
+mem_wordsize.00 0 0 0 
+mem_wordsize.01 1 0 1 
+mem_wordsize.10 1 1 0 
+
+State Machine - |de2_115_top|soc:u_soc|picorv32:cpu|cpu_state
+Name cpu_state.cpu_state_trap cpu_state.cpu_state_fetch cpu_state.cpu_state_ld_rs1 cpu_state.cpu_state_ld_rs2 cpu_state.cpu_state_exec cpu_state.cpu_state_shift cpu_state.cpu_state_stmem cpu_state.cpu_state_ldmem 
+cpu_state.cpu_state_trap 0 0 0 0 0 0 0 0 
+cpu_state.cpu_state_stmem 1 0 0 0 0 0 1 0 
+cpu_state.cpu_state_shift 1 0 0 0 0 1 0 0 
+cpu_state.cpu_state_exec 1 0 0 0 1 0 0 0 
+cpu_state.cpu_state_ld_rs2 1 0 0 1 0 0 0 0 
+cpu_state.cpu_state_ld_rs1 1 0 1 0 0 0 0 0 
+cpu_state.cpu_state_fetch 1 1 0 0 0 0 0 0 
+cpu_state.cpu_state_ldmem 1 0 0 0 0 0 0 1 

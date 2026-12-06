@@ -1,0 +1,91 @@
+Reading pref.tcl
+
+# 2020.1
+
+# do sim/run_sim.do
+# ** Warning: (vlib-34) Library already exists at "work".
+# Model Technology ModelSim - Intel FPGA Edition vlog 2020.1 Compiler 2020.02 Feb 28 2020
+# Start time: 17:52:26 on Nov 21,2026
+# vlog sim/tb_soc.v rtl/soc.v rtl/picorv32.v rtl/pan_tompkins_accel.v rtl/shm_arbiter.v rtl/uart_tx.v rtl/uart_rx.v 
+# -- Compiling module tb_soc
+# -- Compiling module soc
+# -- Compiling module picorv32
+# -- Compiling module picorv32_regs
+# -- Compiling module picorv32_pcpi_mul
+# -- Compiling module picorv32_pcpi_fast_mul
+# -- Compiling module picorv32_pcpi_div
+# -- Compiling module picorv32_axi
+# -- Compiling module picorv32_axi_adapter
+# -- Compiling module picorv32_wb
+# -- Compiling module pan_tompkins_accel
+# -- Compiling module shm_arbiter
+# -- Compiling module uart_tx
+# -- Compiling module uart_rx
+# 
+# Top level modules:
+# 	tb_soc
+# 	picorv32_regs
+# 	picorv32_axi
+# 	picorv32_wb
+# End time: 17:52:26 on Nov 21,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -c work.tb_soc 
+# Start time: 17:52:26 on Nov 21,2026
+# Loading work.tb_soc
+# Loading work.soc
+# Loading work.picorv32
+# Loading work.shm_arbiter
+# Loading work.pan_tompkins_accel
+# Loading work.uart_tx
+# Loading work.uart_rx
+# Loading work.picorv32_pcpi_fast_mul
+# Loading work.picorv32_pcpi_div
+# 
+#ECG-ACCEL DE2-115 PicoRV32
+# samples,1600
+# fs_hz,200
+#PERF
+# hw_cycles,1636
+# hw_core_cycles,1609
+# hw_shm_reads,800
+# hw_shm_writes,10
+# hw_shm_stalls,0
+# sw_cycles,785716
+# speedup_x,480
+# hw_sw_match,YES
+#BEATS
+# beat,sample,time_ms,rr_ms,hr_bpm,flag
+# 0,410,2050,0,0,N
+# 1,529,2645,595,100,N
+# 2,614,3070,425,141,PREMATURE
+# 3,762,3810,740,81,N
+# 4,870,4350,540,111,N
+# 5,1005,5025,675,88,N
+# 6,1124,5620,595,100,N
+# 7,1207,6035,415,144,PREMATURE
+# 8,1354,6770,735,81,N
+# 9,1478,7390,620,96,N
+#SUMMARY
+# beats,10
+# mean_hr_bpm,101
+# min_hr_bpm,81
+# max_hr_bpm,144
+# mean_rr_ms,593
+# rmssd_ms,206
+# irregular_beats,2
+# rhythm,IRREGULAR rhythm - possible atrial fibrillation
+#CNN_BEATS
+# beat,sample,time_ms,pre_rr,post_rr,avg8,avg32,f0,f1,f2,f3,class,logit0,logit1,cycles
+# 1,529,2645,119,85,119,119,256,182,358,256,N,225,-3446,10831376
+#CNN_BEAT_SUMMARY
+# beats_classified,1
+# normal,1
+# abnormal,0
+# cnn_cycles_total,10831376
+# cnn_cycles_avg,10831376
+#END
+# [tb] LEDR=101 LEDG=000000011  t=235490630000 ns
+# ** Note: $finish    : sim/tb_soc.v(20)
+#    Time: 235490630 ns  Iteration: 0  Instance: /tb_soc
+# End time: 17:56:06 on Nov 21,2026, Elapsed time: 0:03:40
+# Errors: 0, Warnings: 0

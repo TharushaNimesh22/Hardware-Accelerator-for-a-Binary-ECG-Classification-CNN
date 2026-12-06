@@ -1,0 +1,91 @@
+Reading pref.tcl
+
+# 2020.1
+
+# vlib work
+# ** Warning: (vlib-34) Library already exists at "work".
+#  vlog sim/tb_soc.v rtl/soc.v rtl/picorv32.v rtl/pan_tompkins_accel.v rtl/uart_tx.v rtl/uart_rx.v
+# Model Technology ModelSim - Intel FPGA Edition vlog 2020.1 Compiler 2020.02 Feb 28 2020
+# Start time: 17:26:47 on Nov 21,2026
+# vlog sim/tb_soc.v rtl/soc.v rtl/picorv32.v rtl/pan_tompkins_accel.v rtl/uart_tx.v rtl/uart_rx.v 
+# -- Compiling module tb_soc
+# -- Compiling module soc
+# -- Compiling module picorv32
+# -- Compiling module picorv32_regs
+# -- Compiling module picorv32_pcpi_mul
+# -- Compiling module picorv32_pcpi_fast_mul
+# -- Compiling module picorv32_pcpi_div
+# -- Compiling module picorv32_axi
+# -- Compiling module picorv32_axi_adapter
+# -- Compiling module picorv32_wb
+# -- Compiling module pan_tompkins_accel
+# -- Compiling module uart_tx
+# -- Compiling module uart_rx
+# 
+# Top level modules:
+# 	tb_soc
+# 	picorv32_regs
+# 	picorv32_axi
+# 	picorv32_wb
+# End time: 17:26:47 on Nov 21,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+#  vsim -c work.tb_soc
+# vsim -c work.tb_soc 
+# Start time: 17:26:47 on Nov 21,2026
+# Loading work.tb_soc
+# Loading work.soc
+# Loading work.picorv32
+# Loading work.pan_tompkins_accel
+# Loading work.uart_tx
+# Loading work.uart_rx
+# Loading work.picorv32_pcpi_fast_mul
+# Loading work.picorv32_pcpi_div
+#  run -all
+# 
+#ECG-ACCEL DE2-115 PicoRV32
+# samples,1600
+# fs_hz,200
+#PERF
+# hw_cycles,1636
+# hw_core_cycles,1606
+# sw_cycles,785705
+# speedup_x,480
+# hw_sw_match,YES
+#BEATS
+# beat,sample,time_ms,rr_ms,hr_bpm,flag
+# 0,410,2050,0,0,N
+# 1,529,2645,595,100,N
+# 2,614,3070,425,141,PREMATURE
+# 3,762,3810,740,81,N
+# 4,870,4350,540,111,N
+# 5,1005,5025,675,88,N
+# 6,1124,5620,595,100,N
+# 7,1207,6035,415,144,PREMATURE
+# 8,1354,6770,735,81,N
+# 9,1478,7390,620,96,N
+#SUMMARY
+# beats,10
+# mean_hr_bpm,101
+# min_hr_bpm,81
+# max_hr_bpm,144
+# mean_rr_ms,593
+# rmssd_ms,206
+# irregular_beats,2
+# rhythm,IRREGULAR rhythm - possible atrial fibrillation
+#CNN_BEATS
+# beat,sample,time_ms,pre_rr,post_rr,avg8,avg32,f0,f1,f2,f3,class,logit0,logit1,cycles
+# 1,529,2645,119,85,119,119,256,182,358,256,N,225,-3446,10831376
+# 2,614,3070,85,148,119,119,182,318,147,182,ABN,-5600,2311,10830448
+# 3,762,3810,148,108,102,102,371,271,350,371,N,1432,-3756,10831726
+#CNN_BEAT_SUMMARY
+# beats_classified,3
+# normal,2
+# abnormal,1
+# cnn_cycles_total,32493550
+# cnn_cycles_avg,10831183
+#END
+# [tb] LEDR=101 LEDG=000000011  t=669236310000 ns
+# ** Note: $finish    : sim/tb_soc.v(20)
+#    Time: 669236310 ns  Iteration: 0  Instance: /tb_soc
+# End time: 17:35:29 on Nov 21,2026, Elapsed time: 0:08:42
+# Errors: 0, Warnings: 0
