@@ -440,3 +440,56 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
 - Image in the .sof: firmware SWCHECK=-1, MIT-BIH 233 first 60 s (12,000 samples).
 - RAM Summary: sm0..sm3 = True Dual Port, Single Clock, 32768 x 8, 32 M9K each, init from mem/shm_b*.hex (.hdl.mif);
   CNN pmem = True Dual Port 5632 x 32 (32 M9K) -> shared memory and weight memory are real block RAM.
+
+  ## Step 5.7 – Board run on the DE2-115 (complete SoC, real hardware)
+- Bitstream from step 5.6 (Fmax 52.5 MHz, clock 50 MHz); firmware SWCHECK=-1 (SW CNN check on every beat)
+- Input: MIT-BIH 233, first 60 s (12,000 samples @ 200 Hz), stored in the shared-memory ECG ring
+- Output over UART (CP2102 on JP5, 115200 8N1), captured with tools/uart_receiver.py
+- Files: results/report_20261123_201910.txt, beats_20261123_201910.csv,
+  verify_20261123_201910.txt, plot_20261123_201910.png, results_5_7.md
+
+### Correctness (on the board)
+- Pan-Tompkins: 100 R-peaks, hw_sw_match = YES
+- CNN: 98 beats classified (81 N, 17 ABN) in 2 batches, descriptors_not_done = 0
+- On-board SW reference: sw_checked = 98, sw_match = 98 -> hw_sw_cnn = PASS
+- verify_cnn_beats.py: 98/98 beats bit-exact with the Python int8 model (RR features, logits, class) -> PASS
+- Rhythm summary: mean HR 103 bpm (73–171), mean RR 578 ms, RMSSD 173 ms,
+  18 irregular beats -> "Sinus tachycardia with ectopic beats"
+
+### Board vs simulation (60 s record)
+| Quantity | Board | Simulation (5.5) |
+|---|---|---|
+| Pan-Tompkins (HW) cycles | 12,051 | 12,051 |
+| Descriptor set-up (CPU) cycles | 230,146 | 230,146 |
+| CNN (HW) cycles | 14,429,138 | 14,429,138 |
+| CNN cycles per beat | 147,235 | 147,235 |
+| **Total cycles** | **14,671,335** | **14,671,335** |
+| **Total time @ 50 MHz** | **293.4 ms** | **293.4 ms** |
+| Faster than real time | 204 x | 204 x |
+| SW CNN cycles per beat | 10,831,810 (avg of 98) | 10,830,891 (1 beat) |
+| Step 2 (HW PT + SW CNN), est. | 1,061.8 M (21.24 s) | 1,061.7 M (21.23 s) |
+| All software, est. | 1,067.8 M (21.36 s) | 1,067.8 M (21.36 s) |
+| **Speed-up vs step 2** | **72.4 x** | **72.4 x** |
+| **Speed-up vs all software** | **72.8 x** | **72.8 x** |
+| Shared-memory reads PT / CNN | 6,000 / 6,817 | 6,000 / 6,817 |
+| Shared-memory writes PT / CNN | 100 / 294 | 100 / 294 |
+| CNN transfers per beat | 72.6 | 72.6 |
+| Weight load (once, at boot) | 5,154 reads | 5,154 reads |
+| Shared-memory stalls (PT / CNN) | 0 / 0 | 0 / 0 |
+
+- All hardware cycle counts and memory transfers on the board are IDENTICAL to the RTL simulation
+  -> the simulation results of steps 5.1–5.5 are confirmed on real hardware.
+- SW CNN cycles/beat averaged over all 98 beats (10.83 M) differ from the 1-beat simulation value by < 0.01 %
+  -> the step-2 / all-software estimates are reliable.
+- SW Pan-Tompkins on the board: 6,057,733 cycles vs HW 12,051 (502 x).
+
+## Step 5 – Summary (SoC integration complete)
+- One 128 KB true dual-port shared memory: CPU on port A, Pan-Tompkins + CNN on port B through a
+  fixed-priority arbiter (PT first). No data copies: both accelerators read the ECG ring directly.
+- Per 60 s of ECG: 13,211 shared-memory transfers in total (PT 6,100, CNN 7,111);
+  CNN weights moved once (5,154 words), activations never leave the accelerator.
+- End-to-end: 60 s of ECG processed in 293 ms (204 x real time), 72.4 x faster than step 2,
+  bit-exact with the software reference on every beat.
+- Resources: 11,881 LE (10 %), 1.25 Mbit memory (31 %), 166 M9K, 26 DSP; Fmax 52.5 MHz.
+- Remaining bottleneck: CNN = 98.4 % of the time -> step 4 (P parallel MACs);
+  then the CPU descriptor set-up (1.6 %, RR averaging) and the Pan-Tompkins delay-line registers.
