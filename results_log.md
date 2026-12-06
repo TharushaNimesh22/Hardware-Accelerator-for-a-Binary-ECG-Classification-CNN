@@ -553,3 +553,62 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
   weight load 20,034 -> 20,123 cycles.
 - Losses vs ideal P x: conv1 (8 channels, cin·k = 7) and per-group param reads / pipeline drains.
 - P = 1 vs step-3 accelerator: 147,331 vs 147,235 cycles/beat (+96, per-group param reads in the FC layers).
+
+## Step 4.4 – Quartus for every P (stand-alone CNN accelerator + complete SoC)
+- Weight lanes as separate single-port RAM modules (cnn_lane_ram.v) -> inferred as M9K for every P
+  (first attempt: lanes built from logic, 130–138 k LE, did not fit -> fixed).
+- Scripts: cnn/quartus/sweep_p.tcl, quartus_sweep_p.tcl, tools/collect_dse.py -> dse_results.md
+
+### Stand-alone CNN accelerator (virtual pins)
+| P | LE | regs | mem bits | M9K | DSP 9-bit | Fmax (MHz) | cycles/beat | speed-up | LE growth | speed-up / LE growth |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4,831 | 2,245 | 182,880 | 24 | 16 | 62.85 | 147,331 | 1.0 x | 1.00 x | 1.00 |
+| 2 | 5,094 | 2,490 | 182,880 | 24 | 18 | 60.17 | 73,889 | 2.0 x | 1.05 x | 1.89 |
+| 4 | 5,705 | 3,052 | 183,392 | 36 | 22 | 63.22 | 37,191 | 4.0 x | 1.18 x | 3.35 |
+| 8 | 7,028 | 4,187 | 184,416 | 36 | 30 | 62.85 | 18,981 | 7.8 x | 1.45 x | 5.34 |
+| 16 | 9,797 | 6,476 | 186,912 | 36 | 46 | 61.71 | 10,278 | 14.3 x | 2.03 x | 7.07 |
+
+### Complete SoC (CNN_P = P)
+| P | LE | regs | mem bits | M9K | DSP 9-bit | Fmax (MHz) | slack @50 MHz | CNN LE | CNN M9K | CNN DSP | beats/s @50 MHz | vs SW CNN |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 12,421 | 6,625 | 1,233,504 | 154 | 26 | 54.49 | +1.649 ns | 4,901 | 24 | 16 | 339 | 74 x |
+| 2 | 12,661 | 6,871 | 1,233,504 | 154 | 28 | 52.78 | +1.053 ns | 5,152 | 24 | 18 | 677 | 147 x |
+| 4 | 13,292 | 7,432 | 1,234,016 | 166 | 32 | 54.61 | +1.689 ns | 5,759 | 36 | 22 | 1,344 | 291 x |
+| 8 | 14,600 | 8,567 | 1,235,040 | 166 | 40 | 54.45 | +1.636 ns | 7,085 | 36 | 30 | 2,634 | 571 x |
+| 16 | 17,374 | 10,855 | 1,237,536 | 166 | 56 | 53.18 | +1.196 ns | 9,874 | 36 | 46 | 4,865 | 1,054 x |
+
+- All P meet 50 MHz in the SoC (positive slack); Fmax independent of P (CNN alone 60–63 MHz,
+  SoC 52.8–54.6 MHz, limited by the CPU side) -> parallelism costs area, not clock speed.
+- DSP = 14 + 2P (one 8x8 MAC per lane in the conv and the FC engine; requant units shared).
+- Speed-up grows much faster than area: P = 16 -> 14.3 x faster for 2.03 x the LE (7.07 speed-up per LE growth).
+- Memory bits ~constant (same weights); M9K 24 -> 36 at P >= 4 from block granularity (narrow, shallow lanes).
+- P = 1 vs step 3.7: M9K 36 -> 24 (old 22 KB param memory split into lanes + 180-word param RAM).
+- SoC at P = 16: 17,374 LE (15 %), 56 DSP (11 %), 166 M9K (38 %) -> plenty of room left.
+
+## Step 4.5 – Full-system simulation for every P + firmware RR optimisation
+- fw/main.c: RR averages with running sums (O(1) per beat) and shifts once the history is full
+  (bit-exact); SWCHECK=0 sweep uses the board-measured SW CNN (10,831,810 cycles/beat) for estimates.
+- sim/run_sim_p.do + sim/run_sweep_p.bat: SoC simulation per CNN_P.
+- Record MIT-BIH 233, 60 s, 100 peaks / 98 beats, 2 batches, Pan-Tompkins hw_sw_match YES for every P;
+- verify_cnn_beats.py: 98/98 bit-exact for P = 1, 2, 4, 8, 16 -> PASS
+- CPU descriptor set-up: 230,146 -> 65,510 cycles (3.5 x less, ≈ 670 cycles/beat).
+
+| P | CNN cycles | total cycles | time @50 MHz | x real time | vs step 2 | system gain vs P=1 | CNN share | set-up share |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 14,438,948 | 14,516,509 | 290.3 ms | 207 x | 73.1 x | 1.00 x | 99.5 % | 0.45 % |
+| 2 | 7,241,648 | 7,319,209 | 146.4 ms | 410 x | 145.0 x | 1.98 x | 98.9 % | 0.90 % |
+| 4 | 3,645,230 | 3,722,791 | 74.5 ms | 806 x | 285.2 x | 3.90 x | 97.9 % | 1.76 % |
+| 8 | 1,860,638 | 1,938,199 | 38.8 ms | 1,548 x | 547.7 x | 7.49 x | 96.0 % | 3.38 % |
+| 16 | 1,007,744 | 1,085,305 | 21.7 ms | 2,764 x | 978.2 x | 13.38 x | 92.9 % | 6.04 % |
+
+- Shared-memory traffic identical for every P: PT 6,000 R + 100 W, CNN 6,817 R + 294 W (72.6/beat), weights 5,154 R once.
+- Amdahl: fixed part (CPU set-up 65,510 + Pan-Tompkins 12,051 = 77.6 k cycles) grows from 0.5 % (P=1)
+  to 7.1 % (P=16); limit for P -> ∞ ≈ 77.6 k cycles per 60 s record (≈ 13,700 x vs step 2).
+- Without the RR optimisation P = 16 would be ≈ 1.25 M cycles (≈ 850 x) instead of 1.09 M (978 x).
+
+## Step 4.6 – Trade-off analysis and choice of P
+- docs/dse_analysis.md, charts report/figs/dse_speedup, dse_cost, dse_pareto, dse_amdahl (tools/dse_analysis.py)
+- Speed ~linear in P (CNN 14.3 x, system 13.4 x at P = 16); cost sub-linear (LE 2.03 x, DSP 2.88 x);
+  Fmax independent of P; area×time 1.000 -> 0.142; MAC utilisation 99.5 % -> 89.1 % (conv1 limit).
+- Amdahl: fixed part 77.6 k cycles/record (0.5 % -> 7.1 %), system limit ≈ 13,700 x vs step 2.
+- Choice for the board: P = 16 (978 x vs step 2, best speed-up per LE / per DSP, +1.20 ns slack, 15 % LE).
