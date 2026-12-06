@@ -494,6 +494,7 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
 - Remaining bottleneck: CNN = 98.4 % of the time -> step 4 (P parallel MACs);
   then the CPU descriptor set-up (1.6 %, RR averaging) and the Pan-Tompkins delay-line registers.
 
+ ## Step 4 - Design Space Exploration
 
   ## Step 4.1 – Weight lanes + re-ordering loader (cnn_wmem)
 - New: cnn/rtl/cnn_wmem.v, cnn/rtl/cnn_layout.vh, cnn/tools/make_wlane_vectors.py, cnn/sim/tb_wmem.v
@@ -511,3 +512,44 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
 
 - Padding only where a layer has fewer output channels than lanes (conv1: 8, fc2: 2) -> ≤ 2.5 % waste.
 - Weight load ≈ 20 k cycles (0.4 ms @ 50 MHz) once at boot, was 5.2 k; shared-memory reads unchanged (5,154).
+
+## Step 4.2 – Convolution engine with P MAC lanes (cnn_conv_p)
+- New: cnn/rtl/cnn_conv_p.v, cnn/sim/tb_conv_p.v, cnn/sim/run_conv_p.do
+- Output-channel groups of P; 1 activation read/clk broadcast to P MACs; P weights/clk from the lanes;
+  shadow registers + 1 shared requant (no extra DSP); 1 max-pool register per lane.
+- tb_conv_p: conv1/2/3, 32 beats x 512 outputs each, bit-exact for P = 1, 2, 4, 8, 16 -> PASS (15/15)
+
+| P | conv1 | conv2 | conv3 | total conv | MAC/clk (conv3) | vs P=1 |
+|---|---|---|---|---|---|---|
+| 1 | 7,216 | 41,048 | 82,088 | 130,352 | 0.998 | 1.0 x |
+| 2 | 3,621 | 20,545 | 41,081 | 65,247 | 1.994 | 2.0 x |
+| 4 | 1,825 | 10,295 | 20,579 | 32,699 | 3.981 | 4.0 x |
+| 8 | 1,057 | 5,173 | 10,331 | 16,561 | 7.930 | 7.9 x |
+| 16 | 1,057 | 2,618 | 5,213 | 8,888 | 15.715 | 14.7 x |
+
+- Lane utilisation ≥ 98 % for conv2/conv3 at every P.
+- conv1 limits P ≥ 8: cin·k = 7 < P -> 127 requant stall clocks per beat; only 8 output channels
+  -> no further gain from P = 8 to 16 (1,057 cycles, half the lanes idle at P = 16).
+- P = 1 reproduces the step-3 engine's cycle counts (same schedule).
+
+## Step 4.3 – FC engine with P lanes + cnn_accel with parameter P
+- New cnn/rtl/cnn_fc_p.v; cnn_frontend uses cnn_wmem (4-word credits, block-size check = 5154);
+  cnn_accel #(P) with cnn_conv_p / cnn_fc_p and layer bases from cnn_layout.vh.
+- Register map, descriptor format and port-B protocol unchanged -> no firmware change.
+- Retired (step-3 archive): cnn_conv.v, cnn_fc.v, tb_conv.v, tb_fc.v, tb_frontend.v
+- tb_accel (32 beats, whole shared memory vs golden model): PASS for P = 1, 2, 4, 8, 16 at 0 % and 30 % stalls (10/10)
+
+| P | cycles/beat | MAC/clk | vs P=1 | vs SW CNN (10.89 M) | cycles/beat @30 % stalls | reads+writes/beat | load cycles |
+|---|---|---|---|---|---|---|---|
+| 1 | 147,331 | 1.00 | 1.0 x | 74 x | 147,362 | 69.5 + 3 | 20,034 |
+| 2 | 73,889 | 1.98 | 2.0 x | 147 x | 73,920 | 69.5 + 3 | 20,034 |
+| 4 | 37,191 | 3.94 | 4.0 x | 293 x | 37,222 | 69.5 + 3 | 20,034 |
+| 8 | 18,981 | 7.72 | 7.8 x | 574 x | 19,009 | 69.5 + 3 | 20,034 |
+| 16 | 10,278 | 14.26 | 14.3 x | 1,060 x | 10,308 | 69.5 + 3 | 20,034 |
+
+- Shared-memory traffic per beat is independent of P (2224 reads + 96 writes for 32 beats):
+  the parallel lanes are fed from the local weight lanes, not from shared memory.
+- 30 % grant stalls cost only ≈ 30 cycles/beat for every P (short, buffered window reads);
+  weight load 20,034 -> 20,123 cycles.
+- Losses vs ideal P x: conv1 (8 channels, cin·k = 7) and per-group param reads / pipeline drains.
+- P = 1 vs step-3 accelerator: 147,331 vs 147,235 cycles/beat (+96, per-group param reads in the FC layers).
