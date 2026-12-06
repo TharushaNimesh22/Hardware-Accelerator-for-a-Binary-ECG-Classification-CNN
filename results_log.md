@@ -493,3 +493,21 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
 - Resources: 11,881 LE (10 %), 1.25 Mbit memory (31 %), 166 M9K, 26 DSP; Fmax 52.5 MHz.
 - Remaining bottleneck: CNN = 98.4 % of the time -> step 4 (P parallel MACs);
   then the CPU descriptor set-up (1.6 %, RR averaging) and the Pan-Tompkins delay-line registers.
+
+
+  ## Step 4.1 – Weight lanes + re-ordering loader (cnn_wmem)
+- New: cnn/rtl/cnn_wmem.v, cnn/rtl/cnn_layout.vh, cnn/tools/make_wlane_vectors.py, cnn/sim/tb_wmem.v
+- P byte lanes (lane = co mod P, addr = LB_L + (co div P)·CK_L + (ci·k + kk)) + 180-word param RAM;
+  weight block in shared memory unchanged (re-ordered during LOAD_WEIGHTS, 1 byte/clock, 4-word FIFO + credits).
+- tb_wmem, 30 % grant stalls: lanes + params bit-exact vs Python layout model for P = 1, 2, 4, 8, 16 -> PASS
+
+| P | lane depth | total bytes | used | layer bases (conv1, conv2, conv3, fc1, fc2) | load cycles |
+|---|---|---|---|---|---|
+| 1 | 19,832 | 19,832 | 100.0 % | 0, 56, 696, 3256, 19768 | 20,112 |
+| 2 | 9,916 | 19,832 | 100.0 % | 0, 28, 348, 1628, 9884 | 20,112 |
+| 4 | 4,974 | 19,896 | 99.7 % | 0, 14, 174, 814, 4942 | 20,112 |
+| 8 | 2,503 | 20,024 | 99.0 % | 0, 7, 87, 407, 2471 | 20,112 |
+| 16 | 1,271 | 20,336 | 97.5 % | 0, 7, 47, 207, 1239 | 20,112 |
+
+- Padding only where a layer has fewer output channels than lanes (conv1: 8, fc2: 2) -> ≤ 2.5 % waste.
+- Weight load ≈ 20 k cycles (0.4 ms @ 50 MHz) once at boot, was 5.2 k; shared-memory reads unchanged (5,154).
