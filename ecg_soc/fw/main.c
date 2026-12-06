@@ -22,7 +22,7 @@
 //            vectors and checks every logit against the Python integer model
 #include <stdint.h>
 
-// ---- build options -------------------------------------------------------------
+//  build options 
 // CNN_RUN_SELFTEST  1 = classify the test vectors in test_vectors.h first (step 2.3)
 // CNN_SELFTEST_ONLY 1 = stop after the self-test (fast simulation of step 2.3)
 // CNN_SW_CHECK      number of beats ALSO classified by the software CNN and compared with the
@@ -88,7 +88,7 @@ int beatcnn_classify(const int16_t *window, const int32_t *rr, int32_t *logits);
 #define REFRACT   40
 #define DELAY     38
 
-// ------------------------------------------------------------------ UART helpers
+//  UART helpers
 static void uputc(char c) { while (UART_STAT & 1) { } UART_DATA = (uint8_t)c; }
 static void uputs(const char *s) { while (*s) { if (*s == '\n') uputc('\r'); uputc(*s++); } }
 static void uputu(uint32_t v) {
@@ -100,7 +100,7 @@ static void uputi(int32_t v) { if (v < 0) { uputc('-'); uputu((uint32_t)(-v)); }
 static int ugetc(void) { while (!(UART_STAT & 2)) { } return UART_DATA & 0xff; }
 static inline uint32_t rdcycle(void) { uint32_t c; __asm__ volatile ("rdcycle %0" : "=r"(c)); return c; }
 
-// ------------------------------------------------------------------ software Pan-Tompkins
+//  software Pan-Tompkins
 // Bit-exact with rtl/pan_tompkins_accel.v and tools/pt_golden.py
 static int32_t xb[16], ub[64], wb[8], qb[64];
 static int sw_peaks[MAXPK];
@@ -176,7 +176,7 @@ static int sw_pan_tompkins(const volatile int16_t *x, int len, int *peaks) {
     return np;
 }
 
-// ------------------------------------------------------------------ interpretation
+//  interpretation
 static int pk[MAXPK];
 
 static void interpret(int np) {
@@ -234,7 +234,7 @@ static void interpret(int np) {
 }
 
 #if CNN_RUN_SELFTEST
-// ------------------------------------------------------------------ CNN self-test (step 2.3)
+// ---------- CNN self-test (step 2.3)
 // Classifies each test beat with the C model on the PicoRV32 and compares the logits and the
 // class bit-exactly with the Python integer model. Also measures the cycles per beat.
 static int cnn_selftest(void) {
@@ -276,10 +276,11 @@ static int cnn_selftest(void) {
 }
 #endif
 
-// ------------------------------------------------------------------ CNN on every detected beat (step 2.5)
+// ----- CNN on every detected beat (step 2.5)
 // For each R-peak found by Pan-Tompkins: take the 128-sample window from ECG RAM
 // (48 before / 80 after the R-peak), compute the 4 integer RR ratios exactly like
 // rr_features_int() in the notebook, and classify the beat with the software CNN.
+#define SW_CNN_REF_CYCLES 10831810u   // software CNN, cycles/beat, measured on the board (step 5.7)
 #define WIN_PRE   48
 #define WIN_POST  80
 #define RR_HIST   8
@@ -344,7 +345,9 @@ static void cnn_classify_beats(const int *peaks, int np, int len) {
     uputs("#CNN_BEATS\n");
     uputs("beat,sample,time_ms,pre_rr,post_rr,avg8,avg32,f0,f1,f2,f3,class,logit0,logit1,hw_cycles,sw_match\n");
     for (uint32_t *q = (uint32_t *)&cs; q < (uint32_t *)(&cs + 1); q++) *q = 0;
-    int n_hist = 0, nb = 0;
+    uint32_t n_hist = 0;
+    int nb = 0;
+    int32_t s8 = 0, s32 = 0;              // running sums of the last 8 / 32 previous RR intervals
     uint32_t ts = rdcycle();
     // beats 1 .. np-2 have both a previous and a next beat (same as in training)
     for (int i = 1; i < np - 1; i++) {
@@ -352,19 +355,17 @@ static void cnn_classify_beats(const int *peaks, int np, int len) {
         int32_t pre  = peaks[i] - peaks[i - 1];
         int32_t post = peaks[i + 1] - peaks[i];
         // averages over PREVIOUS intervals only (the current one is excluded)
+        // step 4.5: running sums (O(1) per beat) instead of re-adding up to 32 intervals,
+        //           and a shift instead of a division once the history is full (sums are > 0)
         int32_t avg8 = pre, avg32 = pre;
-        if (n_hist > 0) {
-            int32_t s8 = 0, s32 = 0;
-            int k8  = n_hist < RR_HIST ? n_hist : RR_HIST;
-            int k32 = n_hist < RR_LONG ? n_hist : RR_LONG;
-            for (int k = 1; k <= k32; k++) {
-                int32_t v = rr_hist[(n_hist - k) % RR_LONG];
-                s32 += v;
-                if (k <= k8) s8 += v;
-            }
-            avg8 = s8 / k8; avg32 = s32 / k32;
-        }
-        rr_hist[n_hist % RR_LONG] = pre; n_hist++;            // history includes every beat
+        if (n_hist >= RR_LONG)     { avg8 = s8 >> 3; avg32 = s32 >> 5; }
+        else if (n_hist >= RR_HIST) { avg8 = s8 >> 3; avg32 = s32 / (int32_t)n_hist; }
+        else if (n_hist > 0)        { avg8 = s8 / (int32_t)n_hist; avg32 = s32 / (int32_t)n_hist; }
+        // update the history: add the new interval, drop the ones leaving the 8 / 32 windows
+        if (n_hist >= RR_HIST) s8  -= rr_hist[(n_hist - RR_HIST) & (RR_LONG - 1)];
+        if (n_hist >= RR_LONG) s32 -= rr_hist[n_hist & (RR_LONG - 1)];
+        s8 += pre; s32 += pre;
+        rr_hist[n_hist & (RR_LONG - 1)] = pre; n_hist++;      // history includes every beat
         if (r - WIN_PRE < 0 || r + WIN_POST > len) continue;  // window must fit in the record
 
         // ---- descriptor: n_R + 4 RR features; results area cleared (status written last by the CNN)
@@ -492,7 +493,8 @@ int main(void) {
 
         // ---- system performance (step 5.5); cycles of the processing only, UART output excluded
         uint32_t hw_tot  = pt_cyc + cs.setup_cyc + cs.hw_cpu_cyc;
-        uint32_t sw_beat = cs.sw_checked ? cs.sw_cyc / cs.sw_checked : 0;
+        // SW CNN cycles/beat: measured in this run, or the board measurement of step 5.7
+        uint32_t sw_beat = cs.sw_checked ? cs.sw_cyc / cs.sw_checked : SW_CNN_REF_CYCLES;
         uint32_t step2   = pt_cyc + cs.setup_cyc + cs.beats * sw_beat;     // HW PT + SW CNN
         uint32_t all_sw  = sw_pt  + cs.setup_cyc + cs.beats * sw_beat;     // SW PT + SW CNN
         uint32_t rec_us  = (uint32_t)len * (1000000 / FS);

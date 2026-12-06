@@ -10,29 +10,31 @@ z2
 cModel Technology
 Z0 dE:/others/Projects/Digital System Design/Hardware Accelerator/implementation/ecg_soc
 vcnn_accel
-Z1 !s110 1795279216
+Z1 !s110 1796576535
 !i10b 1
-!s100 E38Y=Ac4jQYhP5]4j]<001
+!s100 Lb2Mncho0FfD=kB`ldZ<S3
 Z2 !s11b Dg1SIo80bB@j0V0VzS_@n1
-I6zP>2U3n4LD>c>]gB1]@23
+IEgD=RlF_2Mm^?1]:kzM=02
 Z3 VDg1SIo80bB@j0V0VzS_@n1
 R0
-Z4 w1795255308
+w1796560283
 8cnn/rtl/cnn_accel.v
 Fcnn/rtl/cnn_accel.v
-!i122 20
-L0 25 226
+Z4 Fcnn/rtl/cnn_layout.vh
+!i122 28
+L0 27 279
 Z5 OV;L;2020.1;71
 r1
 !s85 0
 31
-Z6 !s108 1795279216.000000
-!s107 cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/cnn_fc.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_accel.v|rtl/uart_rx.v|rtl/uart_tx.v|rtl/shm_arbiter.v|rtl/pan_tompkins_accel.v|rtl/picorv32.v|rtl/soc.v|sim/tb_soc.v|
-Z7 !s90 sim/tb_soc.v|rtl/soc.v|rtl/picorv32.v|rtl/pan_tompkins_accel.v|rtl/shm_arbiter.v|rtl/uart_tx.v|rtl/uart_rx.v|cnn/rtl/cnn_accel.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_fc.v|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|
+Z6 !s108 1796576535.000000
+!s107 cnn/rtl/cnn_layout.vh|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/cnn_fc_p.v|cnn/rtl/cnn_conv_p.v|cnn/rtl/cnn_wmem.v|cnn/rtl/cnn_lane_ram.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_accel.v|rtl/uart_rx.v|rtl/uart_tx.v|rtl/shm_arbiter.v|rtl/pan_tompkins_accel.v|rtl/picorv32.v|rtl/soc.v|sim/tb_soc.v|
+Z7 !s90 +incdir+cnn/rtl|sim/tb_soc.v|rtl/soc.v|rtl/picorv32.v|rtl/pan_tompkins_accel.v|rtl/shm_arbiter.v|rtl/uart_tx.v|rtl/uart_rx.v|cnn/rtl/cnn_accel.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_lane_ram.v|cnn/rtl/cnn_wmem.v|cnn/rtl/cnn_conv_p.v|cnn/rtl/cnn_fc_p.v|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|
 !i113 1
-Z8 tCvgOpt 0
+Z8 !s92 +incdir+cnn/rtl
+Z9 tCvgOpt 0
 vcnn_conv
-R1
+Z10 !s110 1795279216
 !i10b 1
 !s100 ^ag8Rac8j?IhP0^dE3kGD1
 R2
@@ -48,20 +50,43 @@ R5
 r1
 !s85 0
 31
+Z11 !s108 1795279216.000000
+Z12 !s107 cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/cnn_fc.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_accel.v|rtl/uart_rx.v|rtl/uart_tx.v|rtl/shm_arbiter.v|rtl/pan_tompkins_accel.v|rtl/picorv32.v|rtl/soc.v|sim/tb_soc.v|
+Z13 !s90 sim/tb_soc.v|rtl/soc.v|rtl/picorv32.v|rtl/pan_tompkins_accel.v|rtl/shm_arbiter.v|rtl/uart_tx.v|rtl/uart_rx.v|cnn/rtl/cnn_accel.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_fc.v|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|
+!i113 1
+R9
+vcnn_conv_p
+R1
+!i10b 1
+!s100 EINzbm1V;a0zfCGd3n^4c3
+R2
+I@_Q]Uf?1jIo:>Q]Ig7JlS0
+R3
+R0
+w1796565155
+8cnn/rtl/cnn_conv_p.v
+Fcnn/rtl/cnn_conv_p.v
+!i122 28
+L0 19 191
+R5
+r1
+!s85 0
+31
 R6
-Z9 !s107 cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/cnn_fc.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_accel.v|rtl/uart_rx.v|rtl/uart_tx.v|rtl/shm_arbiter.v|rtl/pan_tompkins_accel.v|rtl/picorv32.v|rtl/soc.v|sim/tb_soc.v|
+Z14 !s107 cnn/rtl/cnn_layout.vh|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/cnn_fc_p.v|cnn/rtl/cnn_conv_p.v|cnn/rtl/cnn_wmem.v|cnn/rtl/cnn_lane_ram.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_accel.v|rtl/uart_rx.v|rtl/uart_tx.v|rtl/shm_arbiter.v|rtl/pan_tompkins_accel.v|rtl/picorv32.v|rtl/soc.v|sim/tb_soc.v|
 R7
 !i113 1
 R8
+R9
 vcnn_fc
-R1
+R10
 !i10b 1
 !s100 C2[dhFVE_52FW9iU@V2_i1
 R2
 IGGL>X_S?zEgiZ;b?0E5NB2
 R3
 R0
-Z10 w1795254210
+Z15 w1795254210
 8cnn/rtl/cnn_fc.v
 Fcnn/rtl/cnn_fc.v
 !i122 20
@@ -70,365 +95,451 @@ R5
 r1
 !s85 0
 31
-R6
-R9
-R7
+R11
+R12
+R13
 !i113 1
-R8
-vcnn_frontend
+R9
+vcnn_fc_p
 R1
 !i10b 1
-!s100 SEjY_MR;OFUQ>j>XA2VKZ3
+!s100 73=0B;UbTZJ7YA:EP2HWW2
 R2
-IlfG38GlYU_En=ZLz:BikJ3
+I[>dEdTg]PzED_?@3K=GLW2
 R3
 R0
-w1795256361
-8cnn/rtl/cnn_frontend.v
-Fcnn/rtl/cnn_frontend.v
-!i122 20
-L0 22 217
+w1796565190
+8cnn/rtl/cnn_fc_p.v
+Fcnn/rtl/cnn_fc_p.v
+!i122 28
+L0 13 134
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
+vcnn_frontend
+R1
+!i10b 1
+!s100 c^4nFo^aZj8Hb9CASQECM2
+R2
+Id>2Gc<`BzC8CS@F_o[a5m0
+R3
+R0
+w1796560391
+8cnn/rtl/cnn_frontend.v
+Fcnn/rtl/cnn_frontend.v
+!i122 28
+L0 23 216
+R5
+r1
+!s85 0
+31
+R6
+R14
+R7
+!i113 1
+R8
+R9
+vcnn_lane_ram
+R1
+!i10b 1
+!s100 RdKePH340KZJE=W`0G=C>1
+R2
+IWz?nm0E]oBD]OmMoEFiXj2
+R3
+R0
+Z16 w1796571340
+8cnn/rtl/cnn_lane_ram.v
+Fcnn/rtl/cnn_lane_ram.v
+!i122 28
+L0 6 21
+R5
+r1
+!s85 0
+31
+R6
+R14
+R7
+!i113 1
+R8
+R9
+vcnn_wmem
+R1
+!i10b 1
+!s100 26Pz^P7YOZ`e>jUlDiMZ32
+R2
+I?=7L_?m<DBdj10T2kiZln0
+R3
+R0
+R16
+8cnn/rtl/cnn_wmem.v
+Fcnn/rtl/cnn_wmem.v
+R4
+!i122 28
+L0 20 153
+R5
+r1
+!s85 0
+31
+R6
+R14
+R7
+!i113 1
+R8
+R9
 vmac_unit
 R1
 !i10b 1
 !s100 4;4<C8B5kVe`MEFCFgBSg2
 R2
-I[X@PXP8oFRih;Z]PbFGJP0
+IX3M^=znSa2PB];m<dm^VD3
 R3
 R0
-Z11 w1795250319
+Z17 w1795250319
 8cnn/rtl/mac_unit.v
 Fcnn/rtl/mac_unit.v
-!i122 20
+!i122 28
 L0 11 13
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpan_tompkins_accel
 R1
 !i10b 1
 !s100 7R?:7YaY1Eioc8ZBe=`LZ3
 R2
-I:5QjROELKI;5SB?EH@`T80
+I2YH@eIfh:9bRg^;Vj2i=c2
 R3
 R0
-Z12 w1795263595
+Z18 w1795263595
 8rtl/pan_tompkins_accel.v
 Frtl/pan_tompkins_accel.v
-!i122 20
+!i122 28
 L0 28 277
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32
 R1
 !i10b 1
 !s100 ^l3^aDfI=^NmEz]TLFd>^3
 R2
-IZ1^UHOm:NLOm?HMLDb4jo3
+I6gM8Ym;aj1<0B>iE8E;_a2
 R3
 R0
-Z13 w1795202259
-Z14 8rtl/picorv32.v
-Z15 Frtl/picorv32.v
-!i122 20
+Z19 w1795202259
+Z20 8rtl/picorv32.v
+Z21 Frtl/picorv32.v
+!i122 28
 L0 62 2106
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_axi
 R1
 !i10b 1
 !s100 zBmmjn>83KZk43@U>zN2B1
 R2
-IPD201eAI7D?TAY?0zceJR2
+I^Y0HXa@ZY@Dg:0>8L9j=;0
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2517 208
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_axi_adapter
 R1
 !i10b 1
 !s100 Q3FhT3DXh@BJ_I6U7mlhQ1
 R2
-IiYl;kom<]]oDJ4?Bb[nNg0
+IBJ;RASZ?WddZXNe2XDcEL1
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2731 78
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_pcpi_div
 R1
 !i10b 1
 !s100 WYJB<zjLFGmQCjCKjCEBm1
 R2
-IDHQnhJ40dkUF=G?kDUXZ:2
+IJC`JA=1FnN[f_Z^=CdlAN1
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2420 91
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_pcpi_fast_mul
 R1
 !i10b 1
 !s100 ]KQglOj0L;`bRgL^nFJ3n0
 R2
-I^@;Hko8^6mWNjad?J8YhR3
+I?c=;K:H<45b`<1h[l5z@90
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2318 96
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_pcpi_mul
 R1
 !i10b 1
 !s100 Z=[ZVVYk88IC_6^;M_WX<0
 R2
-IF3ZcCQCoe[zV;^[09l[TQ0
+I^0IgMh:i=IM5^W@B<2cjj1
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2197 120
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_regs
 R1
 !i10b 1
 !s100 _n2o^=D98``L37z_eTfhA1
 R2
-I6E7?Na]TP<_:0FaCZEGfi3
+IZ_B7[=;V^TYn8Z1kgRo4D3
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2174 17
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vpicorv32_wb
 R1
 !i10b 1
 !s100 OznJW9dEMSo>HQ@LY1<730
 R2
-I`U;PfB:ITCMj3c6ehOY;V0
+ImHSSgGH>n6nBel07_QElb1
 R3
 R0
-R13
-R14
-R15
-!i122 20
+R19
+R20
+R21
+!i122 28
 L0 2815 235
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vrequant
 R1
 !i10b 1
 !s100 angf6YiR=H^R@5BiWWB4:3
 R2
-Imc9Y61A4T7nQZ;ZK6gGLz1
+I5SePFX61_bRkNYl08Y8Uk2
 R3
 R0
-R11
+R17
 8cnn/rtl/requant.v
 Fcnn/rtl/requant.v
-!i122 20
+!i122 28
 L0 15 33
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vshm_arbiter
 R1
 !i10b 1
 !s100 :V`^9hABWa8TMXFfCeGHd2
 R2
-IOiGQVz9^:mbGi6Ff8dUmG0
+I<[k]@><M5G_e5BVHLA?0_1
 R3
 R0
-R12
+R18
 8rtl/shm_arbiter.v
 Frtl/shm_arbiter.v
-!i122 20
+!i122 28
 L0 11 42
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vshm_port_model
-Z16 !s110 1795256451
+Z22 !s110 1796560466
 !i10b 1
 !s100 8E<N5=8:3;dE_=J@gI^;<3
 R2
-IRaa=WYi[mNOV0H<9RZj411
+IZ5]IPC=Mem6U;lXc83lg92
 R3
 R0
-Z17 w1795249662
+Z23 w1795249662
 8cnn/rtl/shm_port_model.v
 Fcnn/rtl/shm_port_model.v
-!i122 13
+!i122 23
 L0 17 31
 R5
 r1
 !s85 0
 31
-Z18 !s108 1795256451.000000
-Z19 !s107 cnn/sim/tb_accel.v|cnn/rtl/cnn_accel.v|cnn/rtl/cnn_fc.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_frontend.v|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/shm_port_model.v|
-Z20 !s90 -timescale|1ns/1ps|cnn/rtl/shm_port_model.v|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_conv.v|cnn/rtl/cnn_fc.v|cnn/rtl/cnn_accel.v|cnn/sim/tb_accel.v|
+Z24 !s108 1796560466.000000
+Z25 !s107 cnn/rtl/cnn_layout.vh|cnn/sim/tb_accel.v|cnn/rtl/cnn_accel.v|cnn/rtl/cnn_fc_p.v|cnn/rtl/cnn_conv_p.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_wmem.v|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|cnn/rtl/shm_port_model.v|
+Z26 !s90 -timescale|1ns/1ps|+incdir+cnn/rtl|cnn/rtl/shm_port_model.v|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|cnn/rtl/cnn_wmem.v|cnn/rtl/cnn_frontend.v|cnn/rtl/cnn_conv_p.v|cnn/rtl/cnn_fc_p.v|cnn/rtl/cnn_accel.v|cnn/sim/tb_accel.v|
 !i113 1
-Z21 o-timescale 1ns/1ps
-R8
+Z27 o-timescale 1ns/1ps
+Z28 !s92 -timescale 1ns/1ps +incdir+cnn/rtl
+R9
 vsoc
 R1
 !i10b 1
-!s100 5Yz1C=DV^:ZAP0FgHHRn[0
+!s100 [Sd1hD>cbcYLG9fF`LdU60
 R2
-IjN>fER2;DfD7B`CHkA;:f3
+IR7E_<0AHIP;OQXlffUA_D1
 R3
 R0
-w1795273119
+w1796565309
 8rtl/soc.v
 Frtl/soc.v
-!i122 20
-L0 20 146
+!i122 28
+L0 20 150
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vtb_accel
-R16
+R22
 !i10b 1
-!s100 c1k6bN8a1IA2]?imZkLoU0
+!s100 2bf;Dc4EO[Am^bIQmH7Z92
 R2
-ID`^WndEC;<o9HQcRajAz?3
+ISmL>=CM>QSg4VT[L<ml5B0
 R3
 R0
-R4
+w1796560438
 8cnn/sim/tb_accel.v
 Fcnn/sim/tb_accel.v
-!i122 13
-L0 9 92
+!i122 23
+L0 9 94
 R5
 r1
 !s85 0
 31
-R18
-R19
-R20
+R24
+R25
+R26
 !i113 1
-R21
-R8
+R27
+R28
+R9
 vtb_conv
 !s110 1795253501
 !i10b 1
@@ -450,8 +561,33 @@ r1
 !s107 cnn/sim/tb_conv.v|cnn/rtl/cnn_conv.v|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|
 !s90 -timescale|1ns/1ps|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|cnn/rtl/cnn_conv.v|cnn/sim/tb_conv.v|
 !i113 1
-R21
-R8
+R27
+R9
+vtb_conv_p
+!s110 1796559445
+!i10b 1
+!s100 D19NQGhCzF`?7RP8SDD8b2
+R2
+Ib64l49GYA]?fh`A^YiBd>2
+R3
+R0
+w1796559327
+8cnn/sim/tb_conv_p.v
+Fcnn/sim/tb_conv_p.v
+R4
+!i122 22
+L0 9 136
+R5
+r1
+!s85 0
+31
+!s108 1796559445.000000
+!s107 cnn/rtl/cnn_layout.vh|cnn/sim/tb_conv_p.v|cnn/rtl/cnn_conv_p.v|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|
+!s90 -timescale|1ns/1ps|+incdir+cnn/rtl|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|cnn/rtl/cnn_conv_p.v|cnn/sim/tb_conv_p.v|
+!i113 1
+R27
+R28
+R9
 vtb_fc
 !s110 1795254322
 !i10b 1
@@ -460,7 +596,7 @@ R2
 ID36?^GaVYFdIP^JL2Xk860
 R3
 R0
-R10
+R15
 8cnn/sim/tb_fc.v
 Fcnn/sim/tb_fc.v
 !i122 11
@@ -473,8 +609,8 @@ r1
 !s107 cnn/sim/tb_fc.v|cnn/rtl/cnn_fc.v|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|
 !s90 -timescale|1ns/1ps|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|cnn/rtl/cnn_fc.v|cnn/sim/tb_fc.v|
 !i113 1
-R21
-R8
+R27
+R9
 vtb_frontend
 !s110 1795251324
 !i10b 1
@@ -496,8 +632,8 @@ r1
 !s107 cnn/sim/tb_frontend.v|cnn/rtl/cnn_frontend.v|cnn/rtl/requant.v|cnn/rtl/shm_port_model.v|
 !s90 -timescale|1ns/1ps|cnn/rtl/shm_port_model.v|cnn/rtl/requant.v|cnn/rtl/cnn_frontend.v|cnn/sim/tb_frontend.v|
 !i113 1
-R21
-R8
+R27
+R9
 vtb_pt
 !s110 1795263715
 !i10b 1
@@ -506,7 +642,7 @@ R2
 I>2oaS=MXEF[QiA2]VVC9W3
 R3
 R0
-R12
+R18
 8sim/tb_pt.v
 Fsim/tb_pt.v
 !i122 15
@@ -519,7 +655,7 @@ r1
 !s107 rtl/pan_tompkins_accel.v|sim/tb_pt.v|
 !s90 sim/tb_pt.v|rtl/pan_tompkins_accel.v|
 !i113 1
-R8
+R9
 vtb_shm_check
 !s110 1795249980
 !i10b 1
@@ -528,7 +664,7 @@ R2
 IU3;QB0JjaQ5ai315`:RVf2
 R3
 R0
-R17
+R23
 8cnn/sim/tb_shm_check.v
 Fcnn/sim/tb_shm_check.v
 !i122 5
@@ -541,30 +677,31 @@ r1
 !s107 cnn/sim/tb_shm_check.v|cnn/rtl/shm_port_model.v|
 !s90 -timescale|1ns/1ps|cnn/rtl/shm_port_model.v|cnn/sim/tb_shm_check.v|
 !i113 1
-R21
-R8
+R27
+R9
 vtb_soc
 R1
 !i10b 1
-!s100 Y?L8Q1c80TEk7<jDMKiZd2
+!s100 BR>a]<FM>jOPLN>DT@@kT1
 R2
-IFBiV`PPcB_QKe_XJnGRZL3
+IX=mGc95BfGnB[37@jXHlJ0
 R3
 R0
-Z22 w1795160864
+w1796565074
 8sim/tb_soc.v
 Fsim/tb_soc.v
-!i122 20
-L0 4 20
+!i122 28
+L0 4 21
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vtb_units
 !s110 1795250503
 !i10b 1
@@ -573,7 +710,7 @@ R2
 I`V7P<m>08>P:7_>R2z12^3
 R3
 R0
-R11
+R17
 8cnn/sim/tb_units.v
 Fcnn/sim/tb_units.v
 !i122 6
@@ -586,49 +723,76 @@ r1
 !s107 cnn/sim/tb_units.v|cnn/rtl/requant.v|cnn/rtl/mac_unit.v|
 !s90 -timescale|1ns/1ps|cnn/rtl/mac_unit.v|cnn/rtl/requant.v|cnn/sim/tb_units.v|
 !i113 1
-R21
-R8
+R27
+R9
+vtb_wmem
+!s110 1796558453
+!i10b 1
+!s100 =Mh_]>`G_FDiF^SUNdDzI0
+R2
+I7R?BdZRgO_LeU1c1`5Kj01
+R3
+R0
+w1796558227
+8cnn/sim/tb_wmem.v
+Fcnn/sim/tb_wmem.v
+R4
+!i122 21
+L0 10 125
+R5
+r1
+!s85 0
+31
+!s108 1796558453.000000
+!s107 cnn/rtl/cnn_layout.vh|cnn/sim/tb_wmem.v|cnn/rtl/cnn_wmem.v|
+!s90 -timescale|1ns/1ps|+incdir+cnn/rtl|cnn/rtl/cnn_wmem.v|cnn/sim/tb_wmem.v|
+!i113 1
+R27
+R28
+R9
 vuart_rx
 R1
 !i10b 1
 !s100 ?ghS=7>O5lI@9cZUGA[NJ1
 R2
-InlZ?EW^W=O:7PO0BI[]h>0
+IS_e5niUA[W[f@6>J^RP?j3
 R3
 R0
 w1795202474
 8rtl/uart_rx.v
 Frtl/uart_rx.v
-!i122 20
+!i122 28
 L0 2 26
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9
 vuart_tx
 R1
 !i10b 1
 !s100 8dR4aE88naK30f]K4Ted?3
 R2
-IV0h8d3lGNL4PPT`9NUHfT1
+I35N4W9;fT:=n<V3SS^oI<0
 R3
 R0
-R22
+w1795160864
 8rtl/uart_tx.v
 Frtl/uart_tx.v
-!i122 20
+!i122 28
 L0 2 24
 R5
 r1
 !s85 0
 31
 R6
-R9
+R14
 R7
 !i113 1
 R8
+R9

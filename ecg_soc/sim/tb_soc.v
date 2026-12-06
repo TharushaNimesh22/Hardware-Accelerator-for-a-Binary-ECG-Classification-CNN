@@ -6,7 +6,8 @@ module tb_soc;
     reg clk = 0, rst = 1;
     always #10 clk = ~clk;                    // 50 MHz
     wire tx; wire [17:0] ledr; wire [8:0] ledg;
-    soc #(.CLKS_PER_BIT(CPB)) dut(.clk(clk), .rst(rst), .uart_tx(tx), .uart_rx(1'b1), .ledr(ledr), .ledg(ledg));
+    parameter CNN_P = 1;                 // CNN MAC lanes (step 4)
+    soc #(.CLKS_PER_BIT(CPB), .CNN_P(CNN_P)) dut(.clk(clk), .rst(rst), .uart_tx(tx), .uart_rx(1'b1), .ledr(ledr), .ledg(ledg));
     initial begin repeat (10) @(posedge clk); rst = 0; end
 
     // UART receiver model

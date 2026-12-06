@@ -1,10 +1,12 @@
 // ============================================================================
-// CNN beat-classifier accelerator - top level                     (step 3.6)
+// CNN beat-classifier accelerator - top level        (step 3.6; P parallel MAC lanes: step 4.3)
 //
 // Connects: front end (weight load, descriptor, ring window, quantisation),
 // convolution engine (conv1-3), FC engine (fc1, fc2), two ping-pong activation
 // buffers, a per-beat sequencer, the CPU registers and performance counters.
-// Interface: cnn/docs/interface_spec.md
+// Interface: cnn/docs/interface_spec.md  (unchanged for every P)
+// Parameter P = MAC lanes (1, 2, 4, 8, 16): the weights are kept in P byte lanes (cnn_wmem),
+// the engines compute P output channels per clock (cnn_conv_p, cnn_fc_p), bit-exact for any P.
 //
 // Commands (CTRL register):
 //   LOAD_WEIGHTS : copy the weight block from shared memory into the local memory, once
@@ -22,17 +24,19 @@
 //   fc1         writes A[0..31]            reads B[0..515]           (no concatenation copy)
 //   fc2         reads A[0..31]             -> logits (registers) -> argmax
 // ============================================================================
-module cnn_accel (
+module cnn_accel #(
+    parameter P = 1
+)(
     input             clk,
     input             rst,
-    // ---- CPU register interface (1-clock read latency)
+    //  CPU register interface (1-clock read latency)
     input             s_sel,
     input             s_we,
     input      [5:0]  s_addr,         // byte offset
     input      [31:0] s_wdata,
     output reg [31:0] s_rdata,
     output            irq_done,       // level: last command finished
-    // ---- shared memory, port B (master)
+    // shared memory, port B (master)
     output            m_req,
     output            m_we,
     output     [14:0] m_addr,
@@ -41,7 +45,7 @@ module cnn_accel (
     input      [31:0] m_rdata,
     input             m_rvalid
 );
-    // ------------------------------------------------------------------ registers
+    //  registers
     reg  [14:0] r_wblk, r_desc, r_ring_base, r_ring_mask;
     reg  [15:0] r_count;
     reg         st_busy, st_done, st_err;
@@ -84,7 +88,7 @@ module cnn_accel (
     end
     assign irq_done = st_done;
 
-    // ------------------------------------------------------------------ sequencer state
+    //  sequencer state
     localparam T_IDLE = 4'd0, T_LOAD = 4'd1, T_BEAT = 4'd2, T_FE = 4'd3, T_CONV = 4'd4,
                T_FC = 4'd5, T_WR = 4'd6, T_NEXT = 4'd7;
     reg  [3:0]  tstate;
@@ -95,7 +99,7 @@ module cnn_accel (
     reg  [1:0]  wr_n;                 // result word being written (0..2)
     reg  signed [15:0] logit0, logit1;
 
-    // ------------------------------------------------------------------ front end
+    //  front end
     reg         fe_cmd_load, fe_cmd_beat;
     wire        fe_busy, fe_done, fe_m_req, fe_m_we;
     wire [14:0] fe_m_addr;
@@ -104,61 +108,67 @@ module cnn_accel (
     wire [6:0]  q0_addr;
     wire [1:0]  qrr_idx;
     wire [7:0]  q0_data, qrr_data;
-    wire [12:0] pm_addr_a, pm_addr_b;
-    wire [31:0] pm_q_a, pm_q_b;
-    cnn_frontend u_fe (.clk(clk), .rst(rst), .cmd_load(fe_cmd_load), .cmd_beat(fe_cmd_beat),
+    wire [14:0] w_addr;
+    wire [8*P-1:0] w_q;
+    wire [7:0]  p_addr;
+    wire [31:0] p_q;
+    cnn_frontend #(.P(P)) u_fe (.clk(clk), .rst(rst), .cmd_load(fe_cmd_load), .cmd_beat(fe_cmd_beat),
         .wblk_addr(r_wblk), .desc_addr(d_addr), .ring_base(r_ring_base), .ring_mask(r_ring_mask),
         .busy(fe_busy), .done(fe_done), .weights_valid(fe_wvalid), .err_magic(fe_err),
         .m_req(fe_m_req), .m_we(fe_m_we), .m_addr(fe_m_addr), .m_wdata(fe_m_wdata), .m_gnt(m_gnt),
         .m_rdata(m_rdata), .m_rvalid(m_rvalid),
         .q0_we(q0_we), .q0_addr(q0_addr), .q0_data(q0_data), .qrr_we(qrr_we), .qrr_idx(qrr_idx), .qrr_data(qrr_data),
-        .pm_addr_a(pm_addr_a), .pm_q_a(pm_q_a), .pm_addr_b(pm_addr_b), .pm_q_b(pm_q_b),
+        .w_addr(w_addr), .w_q(w_q), .p_addr(p_addr), .p_q(p_q),
         .cnt_reads(fe_reads), .cnt_stalls(fe_stalls));
 
-    // ------------------------------------------------------------------ convolution engine (conv1-3)
+    `include "cnn_layout.vh"
+
+    //  convolution engine (conv1-3)
     reg         cv_start;
     wire        cv_busy, cv_done, cv_out_we;
-    wire [12:0] cv_pa, cv_pb;
+    wire [14:0] cv_wa;
+    wire [7:0]  cv_pa;
     wire [9:0]  cv_in_addr, cv_out_addr;
     wire [7:0]  cv_out_data;
-    wire [31:0] cv_macs;
+    wire [31:0] cv_macs, cv_stalls;
     reg  [7:0]  cv_in_q;
     wire [5:0]  cv_cin  = (layer == 3'd1) ? 6'd1   : (layer == 3'd2) ? 6'd8  : 6'd16;
     wire [5:0]  cv_cout = (layer == 3'd1) ? 6'd8   : (layer == 3'd2) ? 6'd16 : 6'd32;
     wire [3:0]  cv_k    = (layer == 3'd1) ? 4'd7   : 4'd5;
     wire [7:0]  cv_len  = (layer == 3'd1) ? 8'd128 : (layer == 3'd2) ? 8'd64 : 8'd32;
     wire [2:0]  cv_pad  = (layer == 3'd1) ? 3'd3   : 3'd2;
-    wire [12:0] cv_pofs = (layer == 3'd1) ? 13'd16 : (layer == 3'd2) ? 13'd46 : 13'd238;
-    wire [12:0] cv_wofs = (layer == 3'd1) ? 13'd32 : (layer == 3'd2) ? 13'd78 : 13'd302;
-    cnn_conv u_conv (.clk(clk), .rst(rst), .start(cv_start), .cin(cv_cin), .cout(cv_cout), .k(cv_k),
-        .len(cv_len), .pad(cv_pad), .pofs(cv_pofs), .wofs(cv_wofs), .busy(cv_busy), .done(cv_done),
-        .pm_addr_a(cv_pa), .pm_q_a(pm_q_a), .pm_addr_b(cv_pb), .pm_q_b(pm_q_b),
+    wire [7:0]  cv_pbase = (layer == 3'd1) ? PB1 : (layer == 3'd2) ? PB2 : PB3;
+    wire [14:0] cv_lbase = (layer == 3'd1) ? LB1 : (layer == 3'd2) ? LB2 : LB3;
+    cnn_conv_p #(.P(P)) u_conv (.clk(clk), .rst(rst), .start(cv_start), .cin(cv_cin), .cout(cv_cout), .k(cv_k),
+        .len(cv_len), .pad(cv_pad), .pbase(cv_pbase), .lbase(cv_lbase), .busy(cv_busy), .done(cv_done),
+        .w_addr(cv_wa), .w_q(w_q), .p_addr(cv_pa), .p_q(p_q),
         .in_addr(cv_in_addr), .in_q(cv_in_q), .out_we(cv_out_we), .out_addr(cv_out_addr),
-        .out_data(cv_out_data), .cnt_macs(cv_macs));
+        .out_data(cv_out_data), .cnt_macs(cv_macs), .cnt_stalls(cv_stalls));
 
-    // ------------------------------------------------------------------ FC engine (fc1, fc2)
+    //  FC engine (fc1, fc2)
     reg         fc_start;
     wire        fc_busy, fc_done, fc_out_we;
-    wire [12:0] fc_pa, fc_pb;
+    wire [14:0] fc_wa;
+    wire [7:0]  fc_pa;
     wire [9:0]  fc_in_addr;
     wire [5:0]  fc_out_addr;
     wire [15:0] fc_out_data;
     wire [31:0] fc_macs;
     reg  [7:0]  fc_in_q;
     wire        is_fc1  = (layer == 3'd4);
-    cnn_fc u_fc (.clk(clk), .rst(rst), .start(fc_start), .cin(is_fc1 ? 10'd516 : 10'd32),
+    cnn_fc_p #(.P(P)) u_fc (.clk(clk), .rst(rst), .start(fc_start), .cin(is_fc1 ? 10'd516 : 10'd32),
         .cout(is_fc1 ? 6'd32 : 6'd2), .mode(is_fc1 ? 2'd0 : 2'd2),
-        .pofs(is_fc1 ? 13'd942 : 13'd5134), .wofs(is_fc1 ? 13'd1006 : 13'd5138), .busy(fc_busy), .done(fc_done),
-        .pm_addr_a(fc_pa), .pm_q_a(pm_q_a), .pm_addr_b(fc_pb), .pm_q_b(pm_q_b),
+        .pbase(is_fc1 ? PB4[7:0] : PB5[7:0]), .lbase(is_fc1 ? LB4[14:0] : LB5[14:0]), .busy(fc_busy), .done(fc_done),
+        .w_addr(fc_wa), .w_q(w_q), .p_addr(fc_pa), .p_q(p_q),
         .in_addr(fc_in_addr), .in_q(fc_in_q), .out_we(fc_out_we), .out_addr(fc_out_addr),
         .out_data(fc_out_data), .cnt_macs(fc_macs));
 
-    // local parameter memory: read by the engine that is running
+    // local weight memory: read by the engine that is running
     wire use_fc = (tstate == T_FC);
-    assign pm_addr_a = use_fc ? fc_pa : cv_pa;
-    assign pm_addr_b = use_fc ? fc_pb : cv_pb;
+    assign w_addr = use_fc ? fc_wa : cv_wa;
+    assign p_addr = use_fc ? fc_pa : cv_pa;
 
-    // ------------------------------------------------------------------ activation buffers A and B
+    //  activation buffers A and B
     reg  [7:0] buf_a [0:1023];
     reg  [7:0] buf_b [0:1023];
     reg  [7:0] qa, qb;
@@ -182,7 +192,7 @@ module cnn_accel (
         if (wb_en) buf_b[wb_addr] <= wb_data;
     end
 
-    // ------------------------------------------------------------------ result write-back (shared memory)
+    // result write-back (shared memory)
     wire        wr_active = (tstate == T_WR);
     wire [31:0] cls_word  = {1'b1, 30'd0, (logit1 > logit0)};          // DONE | class (argmax)
     wire [31:0] wr_data   = (wr_n == 2'd0) ? {logit1, logit0} : (wr_n == 2'd1) ? beat_cyc : cls_word;
@@ -191,14 +201,14 @@ module cnn_accel (
     assign m_addr  = wr_active ? (d_addr + 15'd5 + wr_n) : fe_m_addr;   // words 5, 6, 7 (status last)
     assign m_wdata = wr_data;
 
-    // ------------------------------------------------------------------ sequencer
+    //  sequencer
     always @(posedge clk) begin
         fe_cmd_load <= 1'b0; fe_cmd_beat <= 1'b0; cv_start <= 1'b0; fc_start <= 1'b0;
         if (rst) begin
             tstate <= T_IDLE; st_busy <= 1'b0; st_done <= 1'b0; st_err <= 1'b0;
             c_cycles <= 0; c_reads <= 0; c_writes <= 0; c_macs <= 0; c_stalls <= 0; layer <= 3'd1;
         end else begin
-            // ---- counters for the running command
+            //  counters for the running command
             if (st_busy) c_cycles <= c_cycles + 1;
             if (m_req && m_gnt && !m_we) c_reads  <= c_reads + 1;
             if (m_req && m_gnt &&  m_we) c_writes <= c_writes + 1;
@@ -221,7 +231,7 @@ module cnn_accel (
                 end
             end
             T_LOAD: if (fe_done) begin tstate <= T_IDLE; st_busy <= 1'b0; st_done <= 1'b1; end
-            // ---------------- one beat
+            //  one beat
             T_BEAT: begin fe_cmd_beat <= 1'b1; beat_cyc <= 0; tstate <= T_FE; end
             T_FE:   if (fe_done) begin layer <= 3'd1; cv_start <= 1'b1; tstate <= T_CONV; end
             T_CONV: if (cv_done) begin
@@ -237,7 +247,7 @@ module cnn_accel (
                             else begin wr_n <= 2'd0; tstate <= T_WR; end
                         end
                     end
-            // ---------------- write logits, cycles, status (status LAST), hold each until granted
+            //  write logits, cycles, status (status LAST), hold each until granted
             T_WR:   if (m_gnt) begin
                         if (wr_n == 2'd2) tstate <= T_NEXT; else wr_n <= wr_n + 1'b1;
                     end

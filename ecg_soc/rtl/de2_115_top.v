@@ -3,7 +3,9 @@
 //   GPIO_UART_TX  = GPIO[0] (JP5 pin 1)  -> USB-UART module RXD (e.g. CP2102)
 //   GPIO_UART_RX  = GPIO[1] (JP5 pin 2)  <- USB-UART module TXD
 //   GND           = JP5 pin 12 or 30     -- module GND
-module de2_115_top (
+module de2_115_top #(
+    parameter CNN_P = 1                   // CNN MAC lanes; Quartus: set_parameter -name CNN_P <P>
+)(
     input         CLOCK_50,
     input  [3:0]  KEY,          // active low push buttons
     input         UART_RXD,     // RS-232: PC -> FPGA
@@ -23,7 +25,7 @@ module de2_115_top (
     assign GPIO_UART_TX = tx;
     wire rx = UART_RXD & GPIO_UART_RX;  // idle level is 1 on both, so either can drive
 
-    soc #(.CLKS_PER_BIT(434)) u_soc (   // 50e6 / 115200 = 434
+    soc #(.CLKS_PER_BIT(434), .CNN_P(CNN_P)) u_soc (   // 50e6 / 115200 = 434
         .clk(CLOCK_50), .rst(rst),
         .uart_tx(tx), .uart_rx(rx),
         .ledr(LEDR), .ledg(LEDG)

@@ -1,0 +1,1 @@
+Info (10281): Verilog HDL Declaration information at cnn_conv_p.v(21): object "P" differs only in case from object "p" in the same scope File: E:/others/Projects/Digital System Design/Hardware Accelerator/implementation/ecg_soc/cnn/rtl/cnn_conv_p.v Line: 21

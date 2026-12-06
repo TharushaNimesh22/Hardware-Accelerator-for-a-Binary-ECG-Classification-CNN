@@ -10,8 +10,10 @@ set_global_assignment -name VERILOG_FILE rtl/pan_tompkins_accel.v
 set_global_assignment -name VERILOG_FILE rtl/shm_arbiter.v
 set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_accel.v
 set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_frontend.v
-set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_conv.v
-set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_fc.v
+set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_wmem.v
+set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_lane_ram.v
+set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_conv_p.v
+set_global_assignment -name VERILOG_FILE cnn/rtl/cnn_fc_p.v
 set_global_assignment -name VERILOG_FILE cnn/rtl/mac_unit.v
 set_global_assignment -name VERILOG_FILE cnn/rtl/requant.v
 set_global_assignment -name VERILOG_FILE rtl/uart_tx.v
@@ -70,3 +72,6 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO_UART_TX
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO_UART_RX
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to GPIO_UART_RX
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+
+set_global_assignment -name SEARCH_PATH cnn/rtl
+set_parameter -name CNN_P 1

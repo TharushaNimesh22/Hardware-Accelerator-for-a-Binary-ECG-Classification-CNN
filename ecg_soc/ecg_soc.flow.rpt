@@ -1,5 +1,5 @@
 Flow report for ecg_soc
-Sat Nov 21 22:51:46 2026
+Sun Dec  6 21:27:22 2026
 Quartus Prime Version 22.1std.0 Build 915 10/25/2022 SC Lite Edition
 
 
@@ -41,21 +41,21 @@ https://fpgasoftware.intel.com/eula.
 +-------------------------------------------------------------------------------------+
 ; Flow Summary                                                                        ;
 +------------------------------------+------------------------------------------------+
-; Flow Status                        ; Successful - Sat Nov 21 22:51:40 2026          ;
+; Flow Status                        ; Successful - Sun Dec  6 21:27:15 2026          ;
 ; Quartus Prime Version              ; 22.1std.0 Build 915 10/25/2022 SC Lite Edition ;
 ; Revision Name                      ; ecg_soc                                        ;
 ; Top-level Entity Name              ; de2_115_top                                    ;
 ; Family                             ; Cyclone IV E                                   ;
 ; Device                             ; EP4CE115F29C7                                  ;
 ; Timing Models                      ; Final                                          ;
-; Total logic elements               ; 11,881 / 114,480 ( 10 % )                      ;
-;     Total combinational functions  ; 11,076 / 114,480 ( 10 % )                      ;
-;     Dedicated logic registers      ; 6,282 / 114,480 ( 5 % )                        ;
-; Total registers                    ; 6282                                           ;
+; Total logic elements               ; 17,374 / 114,480 ( 15 % )                      ;
+;     Total combinational functions  ; 15,025 / 114,480 ( 13 % )                      ;
+;     Dedicated logic registers      ; 10,855 / 114,480 ( 9 % )                       ;
+; Total registers                    ; 10855                                          ;
 ; Total pins                         ; 36 / 529 ( 7 % )                               ;
 ; Total virtual pins                 ; 0                                              ;
-; Total memory bits                  ; 1,249,354 / 3,981,312 ( 31 % )                 ;
-; Embedded Multiplier 9-bit elements ; 26 / 532 ( 5 % )                               ;
+; Total memory bits                  ; 1,237,536 / 3,981,312 ( 31 % )                 ;
+; Embedded Multiplier 9-bit elements ; 56 / 532 ( 11 % )                              ;
 ; Total PLLs                         ; 0 / 4 ( 0 % )                                  ;
 +------------------------------------+------------------------------------------------+
 
@@ -65,7 +65,7 @@ https://fpgasoftware.intel.com/eula.
 +-------------------+---------------------+
 ; Option            ; Setting             ;
 +-------------------+---------------------+
-; Start date & time ; 11/21/2026 22:49:38 ;
+; Start date & time ; 12/06/2026 21:24:43 ;
 ; Main task         ; Compilation         ;
 ; Revision Name     ; ecg_soc             ;
 +-------------------+---------------------+
@@ -76,7 +76,7 @@ https://fpgasoftware.intel.com/eula.
 +-------------------------------------+----------------------------------------+---------------+-------------+------------+
 ; Assignment Name                     ; Value                                  ; Default Value ; Entity Name ; Section Id ;
 +-------------------------------------+----------------------------------------+---------------+-------------+------------+
-; COMPILER_SIGNATURE_ID               ; 104353956458593.179528157724136        ; --            ; --          ; --         ;
+; COMPILER_SIGNATURE_ID               ; 104353956458593.179657248316612        ; --            ; --          ; --         ;
 ; MAX_CORE_JUNCTION_TEMP              ; 85                                     ; --            ; --          ; --         ;
 ; MIN_CORE_JUNCTION_TEMP              ; 0                                      ; --            ; --          ; --         ;
 ; PARTITION_COLOR                     ; -- (Not supported for targeted family) ; --            ; de2_115_top ; Top        ;
@@ -84,6 +84,7 @@ https://fpgasoftware.intel.com/eula.
 ; PARTITION_NETLIST_TYPE              ; -- (Not supported for targeted family) ; --            ; de2_115_top ; Top        ;
 ; POWER_BOARD_THERMAL_MODEL           ; None (CONSERVATIVE)                    ; --            ; --          ; --         ;
 ; POWER_PRESET_COOLING_SOLUTION       ; 23 MM HEAT SINK WITH 200 LFPM AIRFLOW  ; --            ; --          ; --         ;
+; SEARCH_PATH                         ; cnn/rtl                                ; --            ; --          ; --         ;
 ; TOP_LEVEL_ENTITY                    ; de2_115_top                            ; ecg_soc       ; --          ; --         ;
 +-------------------------------------+----------------------------------------+---------------+-------------+------------+
 
@@ -93,11 +94,11 @@ https://fpgasoftware.intel.com/eula.
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 ; Module Name          ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
-; Analysis & Synthesis ; 00:01:04     ; 1.0                     ; 5131 MB             ; 00:01:10                           ;
-; Fitter               ; 00:00:51     ; 1.4                     ; 6746 MB             ; 00:01:58                           ;
-; Assembler            ; 00:00:03     ; 1.0                     ; 5063 MB             ; 00:00:03                           ;
-; Timing Analyzer      ; 00:00:05     ; 2.0                     ; 5171 MB             ; 00:00:07                           ;
-; Total                ; 00:02:03     ; --                      ; --                  ; 00:03:18                           ;
+; Analysis & Synthesis ; 00:01:12     ; 1.0                     ; 5193 MB             ; 00:01:20                           ;
+; Fitter               ; 00:01:12     ; 1.4                     ; 6827 MB             ; 00:03:03                           ;
+; Assembler            ; 00:00:03     ; 1.0                     ; 5079 MB             ; 00:00:03                           ;
+; Timing Analyzer      ; 00:00:06     ; 2.0                     ; 5236 MB             ; 00:00:08                           ;
+; Total                ; 00:02:33     ; --                      ; --                  ; 00:04:34                           ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 
 

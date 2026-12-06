@@ -49,7 +49,7 @@ module pan_tompkins_accel #(
     input             m_rvalid,
     output            irq_done
 );
-    //  regs
+    // ---------------------------------------------------------------- regs
     reg [31:0]   src_reg;
     reg [15:0]   len_reg;
     reg [14:0]   peak_base, ring_base, ring_mask;
@@ -57,7 +57,7 @@ module pan_tompkins_accel #(
     reg [31:0]   cycles, n_reads, n_writes, n_stalls;
     reg [PK_AW:0] npeaks;
 
-    //  fetch: word reads -> 4-word FIFO -> unpack 2 samples per word
+    // ---- fetch: word reads -> 4-word FIFO -> unpack 2 samples per word
     reg [31:0] rd_word;          // next ring word number to read ((sample >> 1), not masked)
     reg [15:0] rd_left;          // words still to read
     reg [2:0]  inflight;         // words read and not yet unpacked (issued + in FIFO), <= 4
@@ -68,7 +68,7 @@ module pan_tompkins_accel #(
     reg [15:0] emit_left;        // samples still to unpack
     reg signed [15:0] smp_q;     // sample entering the pipeline
     reg        v0;               // smp_q valid this cycle
-    //  peak write (one pending word)
+    // ---- peak write (one pending word)
     reg        wr_pend;
     reg [14:0] wr_addr;
     reg [31:0] wr_data;
@@ -87,7 +87,7 @@ module pan_tompkins_accel #(
     wire       emit  = busy && f_cnt != 0 && emit_left != 0;
     wire [31:0] head = fifo[f_rp];
 
-    //  pipeline storage
+    // ---------------------------------------------------------------- pipeline storage
     reg signed [31:0] xh   [1:12];   // input history
     reg signed [31:0] y1_d1, y1_d2;
     reg signed [31:0] lpf;  reg v1;
@@ -112,7 +112,7 @@ module pan_tompkins_accel #(
 
     integer i;
 
-    //  combinational datapath
+    // ---------------------------------------------------------------- combinational datapath
     wire signed [31:0] x_in = {{16{smp_q[15]}}, smp_q};
     wire signed [31:0] y1   = (y1_d1 <<< 1) - y1_d2 + x_in - (xh[6] <<< 1) + xh[12];
     wire signed [31:0] s_n  = s + lpf - uh[32];
@@ -146,7 +146,7 @@ module pan_tompkins_accel #(
 
     wire       pk_acc = v5 && accept;                          // a beat is accepted this cycle
 
-    //  control + pipeline
+    // ---------------------------------------------------------------- control + pipeline
     always @(posedge clk) begin
         if (rst) begin
             busy <= 0; done <= 0; ovf <= 0; overrun <= 0; src_reg <= 0; len_reg <= 0;
@@ -163,7 +163,7 @@ module pan_tompkins_accel #(
             if (sel && we && addr[12:2] == 11'd9) ring_base <= wdata[14:0];
             if (sel && we && addr[12:2] == 11'd10) ring_mask <= wdata[14:0];
 
-            // start: clear all state
+            // ------------- start: clear all state
             if (start) begin
                 busy <= (len_reg != 0); done <= (len_reg == 0); ovf <= 0; overrun <= 0;
                 cycles <= 0; npeaks <= 0; n_reads <= 0; n_writes <= 0; n_stalls <= 0;
@@ -184,20 +184,20 @@ module pan_tompkins_accel #(
             end else if (busy) begin
                 cycles <= cycles + 1;
 
-                // stage 0a: word reads from the ECG ring (shared memory port B)
+                // ------------- stage 0a: word reads from the ECG ring (shared memory port B)
                 if (rd_go) begin rd_word <= rd_word + 1'b1; rd_left <= rd_left - 1'b1; n_reads <= n_reads + 1; end
                 if (m_req && !m_gnt) n_stalls <= n_stalls + 1;
                 inflight <= inflight + rd_go - pop;
                 if (m_rvalid) begin fifo[f_wp] <= m_rdata; f_wp <= f_wp + 1'b1; end
                 f_cnt <= f_cnt + m_rvalid - pop;
                 if (pop) f_rp <= f_rp + 1'b1;
-                //  stage 0b: unpack one 16-bit sample per clock (even n = bits 15:0)
+                // ------------- stage 0b: unpack one 16-bit sample per clock (even n = bits 15:0)
                 v0 <= emit;
                 if (emit) begin
                     smp_q <= sn[0] ? head[31:16] : head[15:0];
                     sn <= sn + 1; emit_left <= emit_left - 1'b1;
                 end
-                //  peak write to the shared-memory peak list
+                // ------------- peak write to the shared-memory peak list
                 if (wr_go) begin wr_pend <= 0; n_writes <= n_writes + 1; end
                 if (pk_acc && !npeaks[PK_AW]) begin
                     if (wr_pend && !wr_go) overrun <= 1;              // previous write not done yet
@@ -206,38 +206,38 @@ module pan_tompkins_accel #(
                     wr_data <= src_reg + {16'd0, acc_idx} - DELAY;    // absolute sample number
                 end
 
-                //  stage 1: low-pass
+                // ------------- stage 1: low-pass
                 v1 <= v0;
                 if (v0) begin
                     xh[1] <= x_in;
                     for (i = 2; i <= 12; i = i + 1) xh[i] <= xh[i-1];
                     y1_d2 <= y1_d1; y1_d1 <= y1; lpf <= y1;
                 end
-                //  stage 2: high-pass (all-pass delay minus 32-pt moving sum)
+                // ------------- stage 2: high-pass (all-pass delay minus 32-pt moving sum)
                 v2 <= v1;
                 if (v1) begin
                     uh[1] <= lpf;
                     for (i = 2; i <= 32; i = i + 1) uh[i] <= uh[i-1];
                     s <= s_n; hpf <= hp_n;
                 end
-                //  stage 3: derivative + scaling
+                // ------------- stage 3: derivative + scaling
                 v3 <= v2;
                 if (v2) begin
                     wh[1] <= hpf;
                     for (i = 2; i <= 4; i = i + 1) wh[i] <= wh[i-1];
                     der <= d_n;
                 end
-                // stage 4: squaring
+                // ------------- stage 4: squaring
                 v4 <= v3;
                 if (v3) sq <= q_n;
-                //  stage 5: moving-window integration
+                // ------------- stage 5: moving-window integration
                 v5 <= v4;
                 if (v4) begin
                     qh[1] <= sq;
                     for (i = 2; i <= 32; i = i + 1) qh[i] <= qh[i-1];
                     qsum <= qs_n; mwi <= qs_n >>> 5;
                 end
-                //  stage 6: adaptive threshold peak detection
+                // ------------- stage 6: adaptive threshold peak detection
                 if (v5) begin
                     n <= n + 1'b1;
                     if (n < LEARN) begin
@@ -279,7 +279,7 @@ module pan_tompkins_accel #(
         end
     end
 
-    // CPU read mux
+    // ---------------------------------------------------------------- CPU read mux
     reg [31:0] reg_q;
     always @(posedge clk) begin
         case (addr[12:2])

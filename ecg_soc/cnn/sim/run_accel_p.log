@@ -1,0 +1,283 @@
+Reading pref.tcl
+
+# 2020.1
+
+# do cnn/sim/run_accel.do
+# ** Warning: (vlib-34) Library already exists at "work".
+# Model Technology ModelSim - Intel FPGA Edition vlog 2020.1 Compiler 2020.02 Feb 28 2020
+# Start time: 18:04:26 on Dec 06,2026
+# vlog -timescale 1ns/1ps "+incdir+cnn/rtl" cnn/rtl/shm_port_model.v cnn/rtl/mac_unit.v cnn/rtl/requant.v cnn/rtl/cnn_wmem.v cnn/rtl/cnn_frontend.v cnn/rtl/cnn_conv_p.v cnn/rtl/cnn_fc_p.v cnn/rtl/cnn_accel.v cnn/sim/tb_accel.v 
+# -- Compiling module shm_port_model
+# -- Compiling module mac_unit
+# -- Compiling module requant
+# -- Compiling module cnn_wmem
+# -- Compiling module cnn_frontend
+# -- Compiling module cnn_conv_p
+# -- Compiling module cnn_fc_p
+# -- Compiling module cnn_accel
+# -- Compiling module tb_accel
+# 
+# Top level modules:
+# 	tb_accel
+# End time: 18:04:26 on Dec 06,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=1 -gSTALL_PCT=0 
+# Start time: 18:04:26 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20034 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 0
+# 4) cycles: batch 4714736 = 147335 per beat end-to-end; per-beat counter in descriptors: avg 147331, min 147331, max 147332
+#    P=1: 147331 cycles/beat,  1.00 MACs per clock
+#    1.005 cycles per MAC;  speed-up vs software (10891005 cycles/beat):  73.9 x
+# ACCELERATOR P=1 stall=0%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 94696340 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:05:33 on Dec 06,2026, Elapsed time: 0:01:07
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=1 -gSTALL_PCT=30 
+# Start time: 18:05:33 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20123 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 997
+# 4) cycles: batch 4715733 = 147366 per beat end-to-end; per-beat counter in descriptors: avg 147362, min 147349, max 147376
+#    P=1: 147362 cycles/beat,  0.99 MACs per clock
+#    1.005 cycles per MAC;  speed-up vs software (10891005 cycles/beat):  73.9 x
+# ACCELERATOR P=1 stall=30%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 94718020 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:06:33 on Dec 06,2026, Elapsed time: 0:01:00
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=2 -gSTALL_PCT=0 
+# Start time: 18:06:33 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20034 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 0
+# 4) cycles: batch 2364592 = 73893 per beat end-to-end; per-beat counter in descriptors: avg 73889, min 73889, max 73890
+#    P=2: 73889 cycles/beat,  1.98 MACs per clock
+#    0.504 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 147.4 x
+# ACCELERATOR P=2 stall=0%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 47693460 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:07:05 on Dec 06,2026, Elapsed time: 0:00:32
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=2 -gSTALL_PCT=30 
+# Start time: 18:07:05 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20123 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 998
+# 4) cycles: batch 2365590 = 73924 per beat end-to-end; per-beat counter in descriptors: avg 73920, min 73909, max 73931
+#    P=2: 73920 cycles/beat,  1.98 MACs per clock
+#    0.504 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 147.3 x
+# ACCELERATOR P=2 stall=30%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 47715180 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:07:39 on Dec 06,2026, Elapsed time: 0:00:34
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=4 -gSTALL_PCT=0 
+# Start time: 18:07:39 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20034 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 0
+# 4) cycles: batch 1190256 = 37195 per beat end-to-end; per-beat counter in descriptors: avg 37191, min 37191, max 37192
+#    P=4: 37191 cycles/beat,  3.94 MACs per clock
+#    0.254 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 292.8 x
+# ACCELERATOR P=4 stall=0%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 24206740 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:07:59 on Dec 06,2026, Elapsed time: 0:00:20
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=4 -gSTALL_PCT=30 
+# Start time: 18:07:59 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20123 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 996
+# 4) cycles: batch 1191252 = 37226 per beat end-to-end; per-beat counter in descriptors: avg 37222, min 37210, max 37239
+#    P=4: 37222 cycles/beat,  3.94 MACs per clock
+#    0.254 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 292.6 x
+# ACCELERATOR P=4 stall=30%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 24228420 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:08:20 on Dec 06,2026, Elapsed time: 0:00:21
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=8 -gSTALL_PCT=0 
+# Start time: 18:08:20 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20034 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 0
+# 4) cycles: batch 607536 = 18985 per beat end-to-end; per-beat counter in descriptors: avg 18981, min 18981, max 18982
+#    P=8: 18981 cycles/beat,  7.72 MACs per clock
+#    0.129 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 573.6 x
+# ACCELERATOR P=8 stall=0%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 12552340 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:08:37 on Dec 06,2026, Elapsed time: 0:00:17
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=8 -gSTALL_PCT=30 
+# Start time: 18:08:37 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20123 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 897
+# 4) cycles: batch 608433 = 19013 per beat end-to-end; per-beat counter in descriptors: avg 19009, min 18997, max 19023
+#    P=8: 19009 cycles/beat,  7.71 MACs per clock
+#    0.130 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 572.8 x
+# ACCELERATOR P=8 stall=30%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 12572020 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:08:57 on Dec 06,2026, Elapsed time: 0:00:20
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=16 -gSTALL_PCT=0 
+# Start time: 18:08:57 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20034 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 0
+# 4) cycles: batch 329040 = 10282 per beat end-to-end; per-beat counter in descriptors: avg 10278, min 10278, max 10279
+#    P=16: 10278 cycles/beat, 14.26 MACs per clock
+#    0.070 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 1059.2 x
+# ACCELERATOR P=16 stall=0%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 6982420 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:09:11 on Dec 06,2026, Elapsed time: 0:00:14
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_accel -gP=16 -gSTALL_PCT=30 
+# Start time: 18:09:11 on Dec 06,2026
+# Loading work.tb_accel
+# Loading work.shm_port_model
+# Loading work.cnn_accel
+# Loading work.cnn_frontend
+# Loading work.cnn_wmem
+# Loading work.requant
+# Loading work.cnn_conv_p
+# Loading work.cnn_fc_p
+# Loading work.mac_unit
+# 0) RUN_BATCH before LOAD_WEIGHTS: rejected with error flag  OK
+# 1) LOAD_WEIGHTS: 5154 shared-memory reads, 0 writes, 20123 cycles (once)
+# 2) RUN_BATCH of 32 beats: shared memory == golden model (logits, DONE+class in every descriptor)
+# 3) transfers: 2224 reads + 96 writes = 69.5 reads + 3 writes per beat (golden: 69.5 + 3)
+#    MACs: 146624 per beat;  grant stalls: 956
+# 4) cycles: batch 329996 = 10312 per beat end-to-end; per-beat counter in descriptors: avg 10308, min 10298, max 10316
+#    P=16: 10308 cycles/beat, 14.22 MACs per clock
+#    0.070 cycles per MAC;  speed-up vs software (10891005 cycles/beat): 1056.1 x
+# ACCELERATOR P=16 stall=30%: PASS
+# ** Note: $finish    : cnn/sim/tb_accel.v(100)
+#    Time: 7003300 ns  Iteration: 1  Instance: /tb_accel
+# Break in Module tb_accel at cnn/sim/tb_accel.v line 100
+# Stopped at cnn/sim/tb_accel.v line 100
+# End time: 18:09:26 on Dec 06,2026, Elapsed time: 0:00:15
+# Errors: 0, Warnings: 0

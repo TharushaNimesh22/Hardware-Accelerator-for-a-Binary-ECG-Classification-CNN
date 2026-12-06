@@ -1,14 +1,14 @@
-Analysis & Synthesis Status : Successful - Sat Nov 21 15:59:15 2026
+Analysis & Synthesis Status : Successful - Sun Dec  6 21:11:59 2026
 Quartus Prime Version : 22.1std.0 Build 915 10/25/2022 SC Lite Edition
 Revision Name : cnn_accel_synth
 Top-level Entity Name : cnn_accel
 Family : Cyclone IV E
-Total logic elements : 4,705
-    Total combinational functions : 3,748
-    Dedicated logic registers : 1,928
-Total registers : 1928
+Total logic elements : 12,204
+    Total combinational functions : 7,735
+    Dedicated logic registers : 6,596
+Total registers : 6596
 Total pins : 1
 Total virtual pins : 157
-Total memory bits : 198,730
-Embedded Multiplier 9-bit elements : 16
+Total memory bits : 186,912
+Embedded Multiplier 9-bit elements : 46
 Total PLLs : 0

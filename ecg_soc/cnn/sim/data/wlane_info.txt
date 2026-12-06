@@ -1,0 +1,5 @@
+P= 1: lane depth 19832 x  1 lanes =  19832 bytes (19832 used, 100.0 %)  layer bases [0, 56, 696, 3256, 19768]
+P= 2: lane depth  9916 x  2 lanes =  19832 bytes (19832 used, 100.0 %)  layer bases [0, 28, 348, 1628, 9884]
+P= 4: lane depth  4974 x  4 lanes =  19896 bytes (19832 used,  99.7 %)  layer bases [0, 14, 174, 814, 4942]
+P= 8: lane depth  2503 x  8 lanes =  20024 bytes (19832 used,  99.0 %)  layer bases [0, 7, 87, 407, 2471]
+P=16: lane depth  1271 x 16 lanes =  20336 bytes (19832 used,  97.5 %)  layer bases [0, 7, 47, 207, 1239]

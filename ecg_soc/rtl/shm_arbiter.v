@@ -1,5 +1,5 @@
 // ============================================================================
-// Shared-memory PORT-B arbiter 
+// Shared-memory PORT-B arbiter (step 5.2)
 //   Two port-B masters share port B of the shared memory:
 //     M0 = Pan-Tompkins accelerator  (fixed PRIORITY: it streams samples)
 //     M1 = CNN accelerator           (connected in step 5.3; tie off until then)

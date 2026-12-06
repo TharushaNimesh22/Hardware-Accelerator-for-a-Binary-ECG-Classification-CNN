@@ -1,12 +1,14 @@
 // ============================================================================
-// CNN accelerator front end                              (step 3.2)
+// CNN accelerator front end                              (step 3.2, P weight lanes: step 4.3)
 //
 // Talks to the single shared memory through port B (protocol: shm_port_model.v)
 // and prepares everything the convolution engine needs:
 //
 //  cmd_load : LOAD_WEIGHTS  - copy the weight block (master copy in shared memory)
-//             into the local parameter memory, ONCE.  Checks the magic word and
-//             keeps the header constants (input / RR quantisation) in registers.
+//             into the local weight lanes + param RAM (cnn_wmem), ONCE, re-ordered for
+//             P MAC lanes.  Checks the magic word and the block size, keeps the header
+//             constants (input / RR quantisation) in registers.  At most 4 words are
+//             requested-but-not-yet-consumed by cnn_wmem (credits), so none is lost.
 //  cmd_beat : one beat      - read the descriptor (n_R + 4 RR values, 5 words),
 //             read the 128-sample window from the ECG ring buffer (64 or 65 words,
 //             each word read once, 2 samples per word, wrap-around by mask),
@@ -15,16 +17,15 @@
 //               qrr[j] = requant(rr[j] - rr_mu[j], rr_M[j], rr_sh[j])  j = 0..3
 //             q0 / qrr are streamed out (one value per clock) to the activation buffer.
 //
-// Local parameter memory: true dual port.  Port A is written by LOAD_WEIGHTS and later
-// read by the engine (weights); port B is read by the engine (bias / M / shift).
+// Local weight memory: cnn_wmem (P lanes of int8 weights + param RAM), read by the engines.
 // Counters: shared-memory reads and grant-stall cycles of the current command.
 // ============================================================================
 module cnn_frontend #(
-    parameter PMEM_WORDS = 5632                 // size of the weight-block region (22 KB)
+    parameter P = 1                             // MAC lanes of the engines
 )(
     input             clk,
     input             rst,
-    // ---- commands
+    //  commands
     input             cmd_load,                 // pulse: LOAD_WEIGHTS
     input             cmd_beat,                 // pulse: process the descriptor at desc_addr
     input      [14:0] wblk_addr,
@@ -35,7 +36,7 @@ module cnn_frontend #(
     output reg        done,                     // 1-clock pulse when a command finishes
     output reg        weights_valid,
     output reg        err_magic,
-    // ---- shared-memory port B (master, read only in the front end)
+    //  shared-memory port B (master, read only in the front end)
     output            m_req,
     output            m_we,
     output     [14:0] m_addr,
@@ -43,59 +44,58 @@ module cnn_frontend #(
     input             m_gnt,
     input      [31:0] m_rdata,
     input             m_rvalid,
-    // ---- quantised outputs (to the activation buffer)
+    //  quantised outputs (to the activation buffer)
     output reg        q0_we,
     output reg [6:0]  q0_addr,
     output reg [7:0]  q0_data,
     output reg        qrr_we,
     output reg [1:0]  qrr_idx,
     output reg [7:0]  qrr_data,
-    // ---- local parameter memory, read ports for the engine
-    input      [12:0] pm_addr_a,
-    output reg [31:0] pm_q_a,
-    input      [12:0] pm_addr_b,
-    output reg [31:0] pm_q_b,
-    // ---- per-command counters
+    // local weight memory, read ports for the engines
+    input      [14:0] w_addr,
+    output [8*P-1:0]  w_q,
+    input      [7:0]  p_addr,
+    output     [31:0] p_q,
+    //  per-command counters
     output reg [31:0] cnt_reads,
     output reg [31:0] cnt_stalls
 );
     localparam MAGIC = 32'h314E4E43;
+    localparam WB_TOTAL = 5154;                 // weight-block words (fixed layout, cnn_layout.vh)
     localparam S_IDLE = 3'd0, S_LOAD = 3'd1, S_FETCH = 3'd2, S_WIN = 3'd3, S_QUANT = 3'd4;
     reg [2:0] state;
 
-    // ------------------------------------------------------------------ header constants
+    //  header constants
     reg [15:0] in_m;   reg [5:0] in_sh;
     reg signed [31:0] rr_mu [0:3];
     reg [15:0] rr_m [0:3];
     reg [5:0]  rr_sh [0:3];
 
-    // ------------------------------------------------------------------ memory issue / receive
+    //  memory issue / receive
     reg  [15:0] iss_cnt, rcv_cnt, lim;          // words issued, received, to transfer
     reg         have_total, abort;
     reg  [14:0] base_addr;                      // phase base address
     reg  [14:0] wa0;                            // first window word index (ring offset)
     reg  [30:0] wa0_full;                       // first window word index (unmasked)
 
-    wire issuing = (state == S_LOAD || state == S_FETCH || state == S_WIN) && !abort && (iss_cnt < lim);
+    wire [15:0] ld_words;                       // words consumed by cnn_wmem
+    wire        ld_busy, ld_pop;
+    wire        credit  = (state != S_LOAD) || (iss_cnt - ld_words < 16'd4);
+    wire issuing = (state == S_LOAD || state == S_FETCH || state == S_WIN) && !abort && (iss_cnt < lim) && credit;
     assign m_req   = issuing;
     assign m_we    = 1'b0;
     assign m_wdata = 32'd0;
     assign m_addr  = (state == S_WIN) ? (ring_base + ((wa0 + iss_cnt[14:0]) & ring_mask))
                                       : (base_addr + iss_cnt[14:0]);
 
-    // ------------------------------------------------------------------ local parameter memory
-    // True dual-port RAM (one M9K copy): port A = load writes / engine weight reads
-    // (never at the same time, so they share one address), port B = engine param reads.
-    reg [31:0] pmem [0:PMEM_WORDS-1];
-    wire        pm_we  = (state == S_LOAD) && m_rvalid && !abort;
-    wire [12:0] pa     = (state == S_LOAD) ? rcv_cnt[12:0] : pm_addr_a;
-    always @(posedge clk) begin                 // port A
-        if (pm_we) pmem[pa] <= m_rdata;
-        pm_q_a <= pmem[pa];
-    end
-    always @(posedge clk) pm_q_b <= pmem[pm_addr_b];   // port B: engine (read)
+    //  local weight memory (P lanes)
+    reg         ld_start;
+    cnn_wmem #(.P(P)) u_wmem (.clk(clk), .rst(rst), .ld_start(ld_start),
+        .ld_push((state == S_LOAD) && m_rvalid && !abort), .ld_word(m_rdata),
+        .ld_pop(ld_pop), .ld_busy(ld_busy), .ld_words(ld_words),
+        .w_addr(w_addr), .w_q(w_q), .p_addr(p_addr), .p_q(p_q));
 
-    // ------------------------------------------------------------------ beat registers
+    //  beat registers
     reg  [31:0] n_r;
     reg  signed [31:0] rr [0:3];
     reg  [31:0] s0, s1;                         // window = samples s0 .. s1
@@ -110,7 +110,7 @@ module cnn_frontend #(
     wire signed [15:0] smp_lo = m_rdata[15:0];
     wire signed [15:0] smp_hi = m_rdata[31:16];
 
-    // ------------------------------------------------------------------ quantisation pipeline
+    //  quantisation pipeline
     reg  [7:0]  qi;                             // 0..131 input index (128 samples + 4 RR)
     reg         st1_v;   reg [7:0] st1_idx;     // stage 1: window word read
     reg  [7:0]  rq_idx1, rq_idx2, rq_idx3;      // index travelling with the requant pipeline
@@ -132,7 +132,7 @@ module cnn_frontend #(
 
     integer i;
     always @(posedge clk) begin
-        done <= 1'b0; q0_we <= 1'b0; qrr_we <= 1'b0; rq_v <= 1'b0;
+        done <= 1'b0; q0_we <= 1'b0; qrr_we <= 1'b0; rq_v <= 1'b0; ld_start <= 1'b0;
         if (rst) begin
             state <= S_IDLE; busy <= 1'b0; weights_valid <= 1'b0; err_magic <= 1'b0;
             cnt_reads <= 0; cnt_stalls <= 0; st1_v <= 1'b0;
@@ -147,21 +147,21 @@ module cnn_frontend #(
                 iss_cnt <= 0; rcv_cnt <= 0; abort <= 1'b0;
                 if (cmd_load) begin
                     state <= S_LOAD; busy <= 1'b1; base_addr <= wblk_addr; lim <= 16'd16;
-                    have_total <= 1'b0; weights_valid <= 1'b0; err_magic <= 1'b0;
+                    have_total <= 1'b0; weights_valid <= 1'b0; err_magic <= 1'b0; ld_start <= 1'b1;
                     cnt_reads <= 0; cnt_stalls <= 0;
                 end else if (cmd_beat) begin
                     state <= S_FETCH; busy <= 1'b1; base_addr <= desc_addr; lim <= 16'd5;
                     cnt_reads <= 0; cnt_stalls <= 0;
                 end
             end
-            // ---------------------------------------------------------------- weight block
+            //  weight block
             S_LOAD: begin
                 if (m_rvalid) begin
                     rcv_cnt <= rcv_cnt + 1'b1;
                     case (rcv_cnt)
                         16'd0:  if (m_rdata != MAGIC) begin abort <= 1'b1; err_magic <= 1'b1; end
                         16'd2:  begin
-                                    if (m_rdata < 16 || m_rdata > PMEM_WORDS) begin abort <= 1'b1; err_magic <= 1'b1; end
+                                    if (m_rdata != WB_TOTAL) begin abort <= 1'b1; err_magic <= 1'b1; end
                                     else begin lim <= m_rdata[15:0]; have_total <= 1'b1; end
                                 end
                         16'd3:  begin in_m <= m_rdata[15:0]; in_sh <= m_rdata[21:16]; end
@@ -173,11 +173,11 @@ module cnn_frontend #(
                 end
                 if (abort && rcv_cnt == iss_cnt && !(m_req && m_gnt)) begin
                     state <= S_IDLE; busy <= 1'b0; done <= 1'b1;
-                end else if (have_total && rcv_cnt == lim) begin
+                end else if (have_total && rcv_cnt == lim && ld_words == lim && !ld_busy) begin
                     state <= S_IDLE; busy <= 1'b0; done <= 1'b1; weights_valid <= 1'b1;
                 end
             end
-            // ---------------------------------------------------------------- descriptor
+            //  descriptor
             S_FETCH: begin
                 if (m_rvalid) begin
                     rcv_cnt <= rcv_cnt + 1'b1;
@@ -194,7 +194,7 @@ module cnn_frontend #(
                     state    <= S_WIN;
                 end
             end
-            // ---------------------------------------------------------------- window
+            //  window
             S_WIN: begin
                 if (m_rvalid) begin
                     rcv_cnt <= rcv_cnt + 1'b1;
@@ -206,7 +206,7 @@ module cnn_frontend #(
                     state <= S_QUANT; qi <= 0;
                 end
             end
-            // ---------------------------------------------------------------- quantisation
+            //  quantisation
             S_QUANT: begin
                 // stage 0: request window word (wbuf_q valid next clock)
                 st1_v   <= (qi < 8'd132);

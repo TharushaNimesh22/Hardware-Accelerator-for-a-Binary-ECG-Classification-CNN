@@ -15,7 +15,7 @@ module tb_pt;
     reg clk = 0, rst = 1;
     always #10 clk = ~clk;
 
-    // shared memory, port B model
+    // ---------------- shared memory, port B model
     reg  [31:0] mem [0:32767];
     integer     stall_pct = 0, seed = 7;
     reg         stall = 0;
@@ -31,7 +31,7 @@ module tb_pt;
         end
     end
 
-    //  DUT
+    // ---------------- DUT
     reg sel = 0, we = 0; reg [12:0] addr = 0; reg [31:0] wdata = 0; wire [31:0] rdata;
     pan_tompkins_accel dut(.clk(clk), .rst(rst), .sel(sel), .we(we), .addr(addr), .wdata(wdata), .rdata(rdata),
         .m_req(m_req), .m_we(m_we), .m_addr(m_addr), .m_wdata(m_wdata),

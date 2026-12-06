@@ -18,7 +18,8 @@
 // Step 5.3: CNN accelerator (cnn/rtl) connected as port-B master 1, registers at 0x4000_0000.
 // ============================================================================
 module soc #(
-    parameter CLKS_PER_BIT = 434
+    parameter CLKS_PER_BIT = 434,
+    parameter CNN_P        = 1            // CNN accelerator: parallel MAC lanes (1, 2, 4, 8, 16), step 4
 )(
     input         clk,
     input         rst,
@@ -27,7 +28,7 @@ module soc #(
     output reg [17:0] ledr,
     output reg [8:0]  ledg
 );
-    // ------ CPU
+    //  CPU
     wire        mem_valid, mem_instr;
     reg         mem_ready;
     wire [31:0] mem_addr, mem_wdata;
@@ -55,7 +56,7 @@ module soc #(
     wire access   = mem_valid && !mem_ready;
     wire wr       = |mem_wstrb;
 
-    // -------------- SHARED MEMORY (32K x 32)
+    // ------------- SHARED MEMORY (32K x 32)
     // Four 8-bit lanes, each a TRUE DUAL-PORT RAM (Quartus: M9K, two read/write ports):
     //   port A: CPU, byte-enable writes (sb/sh/sw)      port B: accelerators, word writes
     reg  [7:0] sm0 [0:32767], sm1 [0:32767], sm2 [0:32767], sm3 [0:32767];
@@ -83,7 +84,7 @@ module soc #(
     always @(posedge clk) if (pb_we) begin sm2[pb_addr] <= pb_wdata[23:16]; qb2 <= pb_wdata[23:16]; end else qb2 <= sm2[pb_addr];
     always @(posedge clk) if (pb_we) begin sm3[pb_addr] <= pb_wdata[31:24]; qb3 <= pb_wdata[31:24]; end else qb3 <= sm3[pb_addr];
 
-    // port-B arbiter
+    //  port-B arbiter
     wire        pt_req, pt_we, pt_gnt, pt_rvalid;
     wire [14:0] pt_addr;
     wire [31:0] pt_wdata, pt_rdata;
@@ -110,9 +111,9 @@ module soc #(
         .irq_done()
     );
 
-    //  CNN accelerator 
+    //  CNN accelerator (step 3, unchanged)
     wire [31:0] cnn_q;
-    cnn_accel cnn (
+    cnn_accel #(.P(CNN_P)) cnn (
         .clk(clk), .rst(rst),
         .s_sel(access && sel_cnn), .s_we(wr), .s_addr(mem_addr[5:0]), .s_wdata(mem_wdata), .s_rdata(cnn_q),
         .irq_done(),
@@ -120,7 +121,7 @@ module soc #(
         .m_gnt(cnn_gnt), .m_rdata(cnn_rdata), .m_rvalid(cnn_rvalid)
     );
 
-    // UART + LEDs
+    //  UART + LEDs
     wire       tx_busy, rx_valid_p;
     wire [7:0] rx_byte;
     reg  [7:0] rx_data;

@@ -1,0 +1,213 @@
+Reading pref.tcl
+
+# 2020.1
+
+# do cnn/sim/run_conv_p.do
+# ** Warning: (vlib-34) Library already exists at "work".
+# Model Technology ModelSim - Intel FPGA Edition vlog 2020.1 Compiler 2020.02 Feb 28 2020
+# Start time: 17:47:25 on Dec 06,2026
+# vlog -timescale 1ns/1ps "+incdir+cnn/rtl" cnn/rtl/mac_unit.v cnn/rtl/requant.v cnn/rtl/cnn_conv_p.v cnn/sim/tb_conv_p.v 
+# -- Compiling module mac_unit
+# -- Compiling module requant
+# -- Compiling module cnn_conv_p
+# -- Compiling module tb_conv_p
+# 
+# Top level modules:
+# 	tb_conv_p
+# End time: 17:47:25 on Dec 06,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=1 -gLAYER=1 
+# Start time: 17:47:25 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=1 conv1: 1x128 -> 8x64 (k=7): 32 beats x 512 outputs, 7168 MACs, 7216 cycles/beat (0.993 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 4619560 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:47:27 on Dec 06,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=1 -gLAYER=2 
+# Start time: 17:47:27 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=1 conv2: 8x64 -> 16x32 (k=5): 32 beats x 512 outputs, 40960 MACs, 41048 cycles/beat (0.998 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 26272040 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:47:34 on Dec 06,2026, Elapsed time: 0:00:07
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=1 -gLAYER=3 
+# Start time: 17:47:34 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=1 conv3: 16x32 -> 32x16 (k=5): 32 beats x 512 outputs, 81920 MACs, 82088 cycles/beat (0.998 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 52537640 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:47:50 on Dec 06,2026, Elapsed time: 0:00:16
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=2 -gLAYER=1 
+# Start time: 17:47:50 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=2 conv1: 1x128 -> 8x64 (k=7): 32 beats x 512 outputs, 7168 MACs, 3621 cycles/beat (1.980 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 2318760 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:47:52 on Dec 06,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=2 -gLAYER=2 
+# Start time: 17:47:52 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=2 conv2: 8x64 -> 16x32 (k=5): 32 beats x 512 outputs, 40960 MACs, 20545 cycles/beat (1.994 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 13150120 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:47:57 on Dec 06,2026, Elapsed time: 0:00:05
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=2 -gLAYER=3 
+# Start time: 17:47:57 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=2 conv3: 16x32 -> 32x16 (k=5): 32 beats x 512 outputs, 81920 MACs, 41081 cycles/beat (1.994 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 26293160 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:06 on Dec 06,2026, Elapsed time: 0:00:09
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=4 -gLAYER=1 
+# Start time: 17:48:06 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=4 conv1: 1x128 -> 8x64 (k=7): 32 beats x 512 outputs, 7168 MACs, 1825 cycles/beat (3.928 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 1169320 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:07 on Dec 06,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=4 -gLAYER=2 
+# Start time: 17:48:07 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=4 conv2: 8x64 -> 16x32 (k=5): 32 beats x 512 outputs, 40960 MACs, 10295 cycles/beat (3.979 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 6590120 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:10 on Dec 06,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=4 -gLAYER=3 
+# Start time: 17:48:10 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=4 conv3: 16x32 -> 32x16 (k=5): 32 beats x 512 outputs, 81920 MACs, 20579 cycles/beat (3.981 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 13171880 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:15 on Dec 06,2026, Elapsed time: 0:00:05
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=8 -gLAYER=1 
+# Start time: 17:48:15 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=8 conv1: 1x128 -> 8x64 (k=7): 32 beats x 512 outputs, 7168 MACs, 1057 cycles/beat (6.781 MAC/clk), 127 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 677800 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:16 on Dec 06,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=8 -gLAYER=2 
+# Start time: 17:48:16 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=8 conv2: 8x64 -> 16x32 (k=5): 32 beats x 512 outputs, 40960 MACs, 5173 cycles/beat (7.918 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 3312040 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:18 on Dec 06,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=8 -gLAYER=3 
+# Start time: 17:48:18 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=8 conv3: 16x32 -> 32x16 (k=5): 32 beats x 512 outputs, 81920 MACs, 10331 cycles/beat (7.930 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 6613160 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:22 on Dec 06,2026, Elapsed time: 0:00:04
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=16 -gLAYER=1 
+# Start time: 17:48:22 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=16 conv1: 1x128 -> 8x64 (k=7): 32 beats x 512 outputs, 7168 MACs, 1057 cycles/beat (6.781 MAC/clk), 127 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 677800 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:23 on Dec 06,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=16 -gLAYER=2 
+# Start time: 17:48:23 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=16 conv2: 8x64 -> 16x32 (k=5): 32 beats x 512 outputs, 40960 MACs, 2618 cycles/beat (15.646 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 1676840 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:25 on Dec 06,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+# vsim -c -onfinish stop work.tb_conv_p -gP=16 -gLAYER=3 
+# Start time: 17:48:25 on Dec 06,2026
+# Loading work.tb_conv_p
+# Loading work.cnn_conv_p
+# Loading work.requant
+# Loading work.mac_unit
+# P=16 conv3: 16x32 -> 32x16 (k=5): 32 beats x 512 outputs, 81920 MACs, 5213 cycles/beat (15.715 MAC/clk), 0 stall clk -> PASS
+# ** Note: $finish    : cnn/sim/tb_conv_p.v(97)
+#    Time: 3337640 ns  Iteration: 1  Instance: /tb_conv_p
+# Break in Module tb_conv_p at cnn/sim/tb_conv_p.v line 97
+# Stopped at cnn/sim/tb_conv_p.v line 97
+# End time: 17:48:28 on Dec 06,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 0
