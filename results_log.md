@@ -649,3 +649,6 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
   fixed CPU part 3.5 x (Amdahl: fixed part 7.1 % at P = 16, limit ≈ 13,700 x).
 - Shared-memory traffic independent of P (72.6 transfers/beat, weights loaded once).
 - Chosen design P = 16 verified on the board: 98/98 bit-exact, cycles = simulation.
+
+
+  
