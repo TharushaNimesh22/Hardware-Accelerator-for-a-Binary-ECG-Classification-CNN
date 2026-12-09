@@ -612,3 +612,40 @@ cost 4,312 LE + 1,900 registers + 36 M9K + 16 DSP elements; Fmax 61.5 MHz.
   Fmax independent of P; area×time 1.000 -> 0.142; MAC utilisation 99.5 % -> 89.1 % (conv1 limit).
 - Amdahl: fixed part 77.6 k cycles/record (0.5 % -> 7.1 %), system limit ≈ 13,700 x vs step 2.
 - Choice for the board: P = 16 (978 x vs step 2, best speed-up per LE / per DSP, +1.20 ns slack, 15 % LE).
+
+## Step 4.7 – Board run with P = 16 (DE2-115)
+- Bitstream: complete SoC with CNN_P = 16 (17,374 LE, 56 DSP, 166 M9K, Fmax ≈ 53 MHz, clock 50 MHz)
+- Firmware SWCHECK=-1 (SW CNN check on every beat), MIT-BIH 233, 60 s (12,000 samples)
+- Log: results/board_4_7_P16.log (2 runs), table: results_4_7.md
+
+### Correctness (on the board)
+- Pan-Tompkins: 100 R-peaks, hw_sw_match YES
+- CNN: 98 beats, 2 batches; on-board SW reference 98/98 match -> hw_sw_cnn PASS
+- verify_cnn_beats.py: 98/98 bit-exact per run (196/196 for the 2 runs in the log) -> PASS
+
+### Board vs simulation (P = 16, 60 s record)
+| Quantity | Board | Simulation (4.5) |
+|---|---|---|
+| Pan-Tompkins (HW) cycles | 12,051 | 12,051 |
+| Descriptor set-up (CPU) cycles | 65,510 | 65,510 |
+| CNN (HW) cycles | 1,007,744 | 1,007,744 |
+| CNN cycles per beat | 10,282 | 10,282 |
+| **Total cycles** | **1,085,305** | **1,085,305** |
+| **Total time @ 50 MHz** | **21.71 ms** | **21.71 ms** |
+| Faster than real time | 2,764 x | 2,764 x |
+| **Speed-up vs step 2** | **978.2 x** | **978.2 x** |
+| **Speed-up vs all software** | **983.7 x** | **983.7 x** |
+| Shared-memory reads PT / CNN | 6,000 / 6,817 | 6,000 / 6,817 |
+| Shared-memory writes PT / CNN | 100 / 294 | 100 / 294 |
+| CNN transfers per beat | 72.6 | 72.6 |
+| Weight load (once) | 5,154 reads | 5,154 reads |
+- All hardware cycle counts and memory transfers on the board are identical to the RTL simulation.
+
+## Step 4 – Summary (design-space exploration complete)
+- CNN accelerator parameterised by P output-channel MAC lanes (weights in P local byte lanes,
+  re-ordered once at load; shadow registers + shared requant), bit-exact for every P.
+- P = 1 -> 16: CNN 147,335 -> 10,282 cycles/beat (14.3 x) for 2.03 x LE, 2.88 x DSP, same Fmax.
+- System (60 s ECG): 290 ms -> 21.7 ms; 73 x -> 978 x vs step 2; firmware RR running sums cut the
+  fixed CPU part 3.5 x (Amdahl: fixed part 7.1 % at P = 16, limit ≈ 13,700 x).
+- Shared-memory traffic independent of P (72.6 transfers/beat, weights loaded once).
+- Chosen design P = 16 verified on the board: 98/98 bit-exact, cycles = simulation.
