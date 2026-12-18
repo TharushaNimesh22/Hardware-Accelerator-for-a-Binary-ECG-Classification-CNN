@@ -1,1 +1,568 @@
+\documentclass[11pt,a4paper]{article}
 
+% EN3021 Digital System Design group project report template
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\sisetup{group-separator={,},group-minimum-digits=4}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=*}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{EN3021 Digital System Design}
+\rhead{ECG Accelerator}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+\definecolor{todo}{RGB}{145,65,0}
+\newcommand{\todo}[1]{\textcolor{todo}{\textbf{[Complete: #1]}}}
+\newcommand{\projectname}{Hardware Accelerator for ECG Detection and Binary CNN Classification}
+
+\tikzset{
+  block/.style={draw,rounded corners,align=center,minimum height=9mm,
+                text width=27mm,font=\small,fill=blue!5},
+  mem/.style={draw,align=center,minimum height=10mm,text width=30mm,
+              font=\small,fill=green!8},
+  bus/.style={-{Stealth[length=2mm]},thick},
+  ctrl/.style={-{Stealth[length=2mm]},thick,dashed}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{10mm}
+  % Add the university logo in the report directory and uncomment if desired.
+  % \includegraphics[width=40mm]{University_of_Moratuwa_logo.png}\\[8mm]
+  {\Large Department of Electronic and Telecommunication Engineering\\
+  University of Moratuwa, Sri Lanka\par}
+  \vspace{25mm}
+  {\huge\bfseries \projectname\par}
+  \vspace{12mm}
+  {\Large Project Report\par}
+  \vfill
+  \begin{tabular}{>{\bfseries}rl}
+    Course: & EN3021 Digital System Design \\
+    Group: & \todo{group name} \\
+    Student names and IDs: & \todo{authors and registration numbers} \\
+    Supervisor: & \todo{supervisor name} \\
+    Submission date: & \today
+  \end{tabular}
+  \vspace*{15mm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\begin{abstract}
+This project develops an ECG processing system on a Terasic DE2-115 FPGA board. A
+PicoRV32 processor coordinates a Pan--Tompkins QRS-detection accelerator and a
+binary convolutional neural network (CNN) beat-classification accelerator. The
+design uses a shared dual-port ECG memory so that the processor and hardware
+accelerators can access waveform data without repeatedly copying it between
+separate memories. The processor manages accelerator control, beat-level
+features, and reporting; the accelerators perform the compute-intensive signal
+processing and classification stages. The current reported ECG run processed
+12,000 samples at 200 Hz in 12,036 hardware cycles, compared with 5,913,370
+software cycles, and reported matching hardware and software results. A
+32-vector CNN software self-test passed all vectors. CNN hardware performance
+figures are left open until a hardware run has been measured and verified.
+\todo{add final implementation status, dataset record(s), and final conclusion}
+\end{abstract}
+
+\textbf{Keywords:} ECG, FPGA, DE2-115, PicoRV32, Pan--Tompkins, QRS detection,
+CNN, shared memory, hardware accelerator
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+Electrocardiogram (ECG) processing combines a continuous signal-processing task
+with beat-level analysis. This project implements an FPGA-based system that
+detects QRS complexes and classifies beat windows as normal or abnormal. It
+combines a generic RISC-V processor with dedicated accelerators, with the goal
+of improving processing performance while limiting data movement.
+
+The project requirement emphasizes a domain accelerator that works with a
+generic processor and reduces memory transfers by allowing the FPGA logic and
+CPU to access the same memory. Accordingly, the system stores ECG samples in
+shared dual-port memory. The CPU controls the processing sequence while the
+Pan--Tompkins accelerator reads samples to detect R-peaks. The CNN accelerator
+uses beat windows and RR-derived features to produce a beat class.
+
+\subsection{Objectives}
+\begin{itemize}
+  \item Integrate a PicoRV32 processor and ECG-specific hardware accelerators
+        on the DE2-115 FPGA board.
+  \item Implement or integrate hardware acceleration for QRS detection and
+        binary beat classification.
+  \item Use shared ECG memory to reduce unnecessary waveform copying between
+        the CPU and accelerator logic.
+  \item Compare hardware outputs against software reference implementations.
+  \item Measure cycle counts, correctness, resource use, and end-to-end
+        processing behavior.
+  \item Demonstrate transfer and processing of ECG data on the FPGA board.
+\end{itemize}
+
+\subsection{Project scope}
+The scope covers recorded ECG data and FPGA processing, rather than a clinical
+ECG acquisition device. The MIT-BIH Arrhythmia Database is the intended source
+for recorded test signals. The final report should identify the records and
+channels actually used, the sample conversion procedure, and the ground-truth
+annotations used for evaluation. \todo{state exact evaluation scope}
+
+\section{System Requirements and Design Choices}
+\subsection{Functional requirements}
+The system shall accept a sequence of ECG samples, make the samples available
+in shared memory, detect R-peaks, derive beat features, classify eligible beat
+windows, and return a report through the serial interface. The processor shall
+be able to start each accelerator, observe its status, and read its results.
+
+\subsection{Performance and integration requirements}
+The design is evaluated for correct detection and classification, accelerator
+cycle count, end-to-end processing time, FPGA resource use, and memory traffic.
+All hardware/software performance comparisons must use the same input data,
+sample representation, and output criteria. The shared-memory design is
+intended to reduce copies; the report should describe and measure actual bus
+transactions or memory accesses if counters are available.
+
+\subsection{Design choices}
+The PicoRV32 provides flexible control and software reference execution, while
+dedicated logic is used for the repeated sample-level detection and CNN
+operations. The accelerators share the ECG sample store through its second
+port. An arbiter or equivalent ownership logic prevents simultaneous
+accelerator accesses from conflicting. The CPU remains responsible for
+sequencing, feature preparation where applicable, and user-visible reporting.
+
+\section{ECG Data and Processing Algorithms}
+\subsection{Dataset and sample preparation}
+The planned evaluation uses the MIT-BIH Arrhythmia Database. For each selected
+record, document the record identifier, ECG lead, source sampling rate, number
+of samples, annotation source, and any excluded interval. Describe any
+resampling, baseline treatment, clipping, scaling, integer conversion, and
+quantization applied before writing samples to the board.
+
+\begin{table}[H]
+\centering
+\caption{Dataset configuration used in the reported experiment.}
+\begin{tabular}{ll}
+\toprule
+Item & Value \\
+\midrule
+Database & MIT-BIH Arrhythmia Database \\
+Record(s) and channel(s) & \todo{record identifiers and ECG lead} \\
+Source sampling rate & \todo{Hz} \\
+FPGA processing sampling rate & \todo{Hz; reported run used 200 Hz} \\
+Input sample format & \todo{signed width, scale, and byte order} \\
+Test duration / sample count & \todo{reported run used 12,000 samples} \\
+Ground-truth annotations & \todo{annotation and matching method} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{QRS detection algorithm}
+The detection path follows the Pan--Tompkins approach. The architecture
+contains low-pass and high-pass filtering, differentiation, squaring, moving
+window integration, and adaptive-threshold peak detection. The design stores
+detected peak positions in peak RAM for later CPU processing. Describe the
+implemented filter coefficients, arithmetic widths, threshold update rules,
+refractory logic, and boundary behavior here.
+
+\begin{equation}
+  y[n] = \text{MWI}\!\left(\left(\frac{d}{dn}
+  \left(\text{HPF}(\text{LPF}(x[n]))\right)\right)^2\right),
+\end{equation}
+where the moving-window integration output is used by the adaptive peak
+detector. \todo{include the exact fixed-point equations and parameter values}
+
+\subsection{Beat classification algorithm}
+For each detected beat, the CPU forms or identifies a fixed-length waveform
+window and supplies RR-derived features to the CNN accelerator. The architecture
+diagram specifies a 128-sample input window and four RR feature values. The CNN
+uses quantized inputs and weights, convolution and pooling stages, fully
+connected layers, and a final two-class decision. Document the precise window
+alignment, feature definitions, quantization parameters, network layer shapes,
+class mapping, and training procedure used by the final implementation.
+
+\todo{insert model layer table and state whether each CNN stage is currently
+implemented in FPGA hardware}
+
+\section{SoC Architecture and Shared Memory}
+\subsection{Top-level architecture}
+\Cref{fig:system} summarizes the intended data and control flow. The CPU writes
+or prepares the ECG samples in the dual-port ECG RAM. The detection accelerator
+reads the waveform through the accelerator-side port and writes peak positions
+to peak RAM. The CPU then supplies beat-window and RR information to the CNN
+accelerator. UART connects the board to the host computer for sample transfer
+and result reporting.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm and 9mm]
+  \node[block] (host) {Host PC\\dataset and Python sender};
+  \node[block,right=of host] (uart) {UART\\sample and report link};
+  \node[block,right=of uart] (cpu) {PicoRV32 CPU\\control and features};
+  \node[mem,below=of cpu] (ecgram) {Shared ECG RAM\\16K $\times$ 32-bit\\CPU port A};
+  \node[block,left=of ecgram] (detect) {Pan--Tompkins\\QRS accelerator};
+  \node[mem,below=of detect] (peakram) {Peak RAM\\detected sample indices};
+  \node[block,right=of ecgram] (arb) {Port-B arbiter\\access ownership};
+  \node[block,right=of arb] (cnn) {CNN beat\\classifier};
+  \node[block,above=of cpu] (leds) {Board LEDs\\status indication};
+  \draw[bus] (host) -- (uart);
+  \draw[bus] (uart) -- (cpu);
+  \draw[bus] (cpu) -- (ecgram);
+  \draw[bus] (detect) -- (peakram);
+  \draw[bus] (ecgram) -- (detect);
+  \draw[bus] (ecgram) -- (arb);
+  \draw[bus] (arb) -- (cnn);
+  \draw[ctrl] (cpu) -- (detect);
+  \draw[ctrl] (cpu) -- (cnn);
+  \draw[ctrl] (cpu) -- (leds);
+  \draw[ctrl] (peakram) to[bend right=16] (cpu);
+\end{tikzpicture}%
+}
+\caption{Conceptual system architecture. Update the diagram if the final RTL
+interfaces or memory ownership differ.}
+\label{fig:system}
+\end{figure}
+
+\subsection{Processor, memories, and memory map}
+The system uses a PicoRV32 RV32IM processor. The architecture notes specify a
+64-KB program RAM and a 64-KB ECG RAM organized as 16K 32-bit words. The ECG RAM
+is dual ported: the CPU uses one port and accelerator logic uses the other.
+Program and peripheral address ranges, register offsets, and wait-state
+behavior should be listed in the final version.
+
+\begin{table}[H]
+\centering
+\caption{Memory-mapped blocks from the current architecture.}
+\begin{tabular}{lll}
+\toprule
+Block & Address / range & Purpose \\
+\midrule
+Program RAM & \texttt{0x0000\_0000} & Firmware and software reference \\
+ECG RAM & \texttt{0x1000\_0000} & Shared waveform sample storage \\
+LED registers & \texttt{0x2000\_0000} & Board status output \\
+UART registers & \texttt{0x2000\_0010/14} & Serial transmit and receive \\
+Detection registers & \texttt{0x3000\_0000} & Control, status, peaks, counters \\
+CNN registers & \texttt{0x4000\_0000} & Control, window, features, result \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{confirm addresses against the final RTL and add a register-level table}
+
+\subsection{Shared-memory access and arbitration}
+Explain how the CPU and accelerators access ECG RAM, whether accesses can occur
+concurrently, how the port-B arbiter selects the active client, and how the
+system handles CPU writes during an accelerator run. Include timing diagrams or
+RTL details as appropriate. Describe how shared memory avoids making a separate
+waveform copy for each accelerator, and report measured access counts if
+available.
+
+\section{Pan--Tompkins Detection Accelerator}
+\subsection{Microarchitecture}
+The reported architecture describes a pipelined, one-sample-per-clock path
+through low-pass filtering, high-pass filtering, differentiation, squaring,
+moving-window integration, and adaptive threshold/peak detection. The peak
+detector writes sample positions to a 512-entry, 16-bit peak RAM. Control and
+status registers expose start, busy/done, source address, sample length, peak
+count, cycle count, and adaptive-state values.
+
+\todo{give pipeline latency, initiation interval, numeric widths, filter
+coefficients, overflow behavior, and final peak-RAM format}
+
+\subsection{CPU interaction}
+Describe the firmware sequence: configure source and length, start detection,
+wait for completion, read the peak count and peak indices, and compute any
+software-side RR features. Include pseudocode or a state diagram for the actual
+firmware.
+
+\section{CNN Beat-Classification Accelerator}
+\subsection{Microarchitecture}
+The planned CNN path loads a 128-sample beat window from ECG RAM, applies input
+mean/quantization, and processes convolution layers using line buffers and
+integer MAC units. Requantization, ReLU, and max-pooling produce intermediate
+activations stored in ping-pong buffers. A layer sequencer advances through the
+convolution and fully connected layers. RR features are quantized and combined
+with the final convolution features before the classifier produces two logits
+and an N/ABN class.
+
+The architecture document describes an int8 CNN with weight ROM, bias and
+requantization parameters, an int32 accumulation path, and an argmax output. The
+report must distinguish this proposed architecture from functionality that has
+actually been synthesized and tested. \todo{replace this paragraph with the
+implemented design and confirmed layer dimensions}
+
+\subsection{CPU interface and control}
+Document the CNN register interface, including start/status, window address,
+RR feature registers, result, logits, cycle count, and any memory-access
+counters. Explain how windows near the start or end of a record are handled and
+how unavailable context affects beat eligibility.
+
+\section{UART Data Transfer and Board Demonstration}
+The host-side data path is intended to partition a selected ECG record into
+blocks and send each block to the FPGA over UART. The board writes each received
+sample into shared ECG RAM, processes the block, and returns status and
+beat-level results before the host sends the next block. This stop-and-wait
+sequence can limit receive overruns when the UART receiver has only a small
+buffer.
+
+For the current CP2102 test setup, document the exact FPGA GPIO pins, signal
+direction, baud rate, framing, sample encoding, block format, checksum/error
+handling, and grounding/logic-level arrangement after verifying the board
+connections. The project copy maps GPIO[0] as UART RX and GPIO[1] as UART TX;
+confirm those assignments and the compiled pin constraints against the board
+before the demonstration. State whether each data block is processed
+independently or whether detector state is preserved across blocks. If blocks
+overlap, explain how duplicate detections are handled in host-side summaries.
+
+\todo{add final wiring figure, serial protocol, command example, and board
+demonstration steps}
+
+\section{Implementation}
+\subsection{FPGA platform and tool flow}
+The target is the Terasic DE2-115 board with a Cyclone IV E EP4CE115F29C7 FPGA
+and a nominal 50-MHz system clock. Describe the Quartus version, synthesis and
+place-and-route settings, firmware compiler, memory initialization process,
+programming method, and any clock constraints used for the final build.
+
+\subsection{Resource utilization}
+Report the final synthesis results. Include logic elements, registers,
+embedded-memory bits or M9K blocks, DSP blocks, and maximum clock frequency.
+Separate or annotate the CPU, detection accelerator, CNN accelerator, and
+memories where the tool flow supports this breakdown.
+
+\begin{table}[H]
+\centering
+\caption{FPGA resource use. Fill with the final Quartus compilation report.}
+\begin{tabular}{lrrr}
+\toprule
+Resource & Used & Available & Utilization (\%) \\
+\midrule
+Logic elements & \todo{value} & \todo{value} & \todo{value} \\
+Registers & \todo{value} & \todo{value} & \todo{value} \\
+Embedded memory blocks & \todo{value} & \todo{value} & \todo{value} \\
+DSP blocks & \todo{value} & \todo{value} & \todo{value} \\
+Maximum clock frequency & \multicolumn{3}{l}{\todo{MHz}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification and Evaluation Method}
+\subsection{Verification strategy}
+Describe RTL simulation, software-reference comparisons, self-tests, FPGA
+experiments, and any known gaps. Detection should be evaluated against the
+software detector and dataset annotations. CNN should be evaluated against the
+software model and labeled beats. Report the matching tolerance for peak
+locations, class-level metrics, and treatment of ambiguous labels.
+
+\subsection{Performance measurement}
+State how cycle counters are read, which phases are included, and whether UART
+transfer time is excluded from accelerator cycle counts. For a fair speedup
+calculation, compare hardware and software on the same samples with equivalent
+outputs. Define
+\begin{equation}
+  S = \frac{C_{\mathrm{software}}}{C_{\mathrm{hardware}}},
+\end{equation}
+where $C$ is the measured cycle count for the specified task. Keep detection,
+CNN inference, and complete system timing in separate results.
+
+\section{Results}
+\subsection{CNN software self-test}
+The provided log reports 32 self-test vectors, all passing. The reported
+software reference timing averaged 10,890,877 cycles per vector, with a minimum
+of 10,889,977 and a maximum of 10,892,848 cycles. These measurements establish
+the current software baseline; they are not hardware CNN accelerator timings.
+
+\begin{table}[H]
+\centering
+\caption{CNN software reference self-test results from the supplied run log.}
+\begin{tabular}{lr}
+\toprule
+Metric & Result \\
+\midrule
+Vectors tested & 32 \\
+Vectors passed & 32 \\
+Software average cycles per vector & 10,890,877 \\
+Software minimum cycles per vector & 10,889,977 \\
+Software maximum cycles per vector & 10,892,848 \\
+Self-test status & PASS \\
+CNN hardware cycles / speedup & \todo{after CNN} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ECG detection performance}
+The supplied ECG accelerator log reports processing 12,000 samples at 200 Hz.
+It lists 12,036 hardware cycles, including 12,006 core cycles, and 5,913,370
+software cycles. The reported speedup is 491$\times$, and the hardware and
+software outputs matched for that run.
+
+\begin{table}[H]
+\centering
+\caption{ECG accelerator timing reported in the supplied run log.}
+\begin{tabular}{lr}
+\toprule
+Metric & Result \\
+\midrule
+Samples processed & 12,000 \\
+Sample rate & 200 Hz \\
+Hardware cycles & 12,036 \\
+Hardware core cycles & 12,006 \\
+Software cycles & 5,913,370 \\
+Reported speedup & 491$\times$ \\
+Hardware/software match & YES \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{state exactly which detector produced these counts, add annotation-based
+sensitivity/positive predictive value, and document timing boundaries}
+
+\subsection{Beat and rhythm summary}
+The supplied run summary reports 100 detected beats, mean heart rate of
+103 bpm, minimum of 73 bpm, maximum of 171 bpm, mean RR interval of 578 ms,
+RMSSD of 173 ms, and 18 beats flagged irregular. A separate CNN beat report
+lists 98 classified beats: 81 normal and 17 abnormal. Preserve the distinction
+between detector flags and CNN classifications, and verify that both summaries
+refer to the same record, input interval, and final hardware/software versions.
+
+\begin{table}[H]
+\centering
+\caption{Application-level values reported in the supplied log.}
+\begin{tabular}{lr}
+\toprule
+Metric & Reported value \\
+\midrule
+Detected beats & 100 \\
+Mean heart rate & 103 bpm \\
+Minimum / maximum heart rate & 73 / 171 bpm \\
+Mean RR interval & 578 ms \\
+RMSSD & 173 ms \\
+Irregular beats flagged & 18 \\
+CNN beats classified & 98 \\
+CNN normal / abnormal & 81 / 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reported rhythm label is ``Sinus tachycardia with ectopic beats.'' This is
+an algorithm output from the supplied run log and should not be presented as a
+clinical diagnosis. \todo{identify the algorithm and evaluation record behind
+this label}
+
+\subsection{End-to-end system performance}
+Report total time and cycle counts for sample transfer, detection, beat-window
+preparation, CNN inference, and result transmission. Distinguish compute-only
+timing from UART-inclusive timing. Provide at least one complete demonstration
+with the record identifier, selected interval, block size, number of blocks,
+and returned results.
+
+\begin{table}[H]
+\centering
+\caption{End-to-end measurements to complete after board streaming tests.}
+\begin{tabular}{ll}
+\toprule
+Measurement & Result \\
+\midrule
+Record and interval & \todo{record and time range} \\
+UART baud and block size & \todo{configuration} \\
+UART transfer duration & \todo{time} \\
+Detection duration & \todo{time / cycles} \\
+CNN hardware duration & \todo{time / cycles} \\
+Total board processing duration & \todo{time} \\
+Returned beat count / errors & \todo{counts} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+Discuss the measured benefit of hardware detection, whether the shared-memory
+interface reduced data movement, and the effect of arbitration and UART
+transfer on total runtime. Explain any differences between hardware output,
+software reference, and dataset annotations. Address fixed-point precision,
+block boundaries, detector state reset or preservation, CNN window availability,
+resource limits, and any CNN features that remain unimplemented.
+
+Avoid claiming a CNN hardware speedup until the CNN accelerator has been
+synthesized, run on the board, and compared against its software reference on
+the same inputs. Separate verified results from design targets and future work.
+
+\section{Limitations and Future Work}
+Potential next steps include completing and validating CNN hardware inference,
+expanding the evaluation across records and patients, improving host-to-board
+streaming robustness, measuring memory-access reduction directly, and
+optimizing FPGA area and timing. Replace this list with limitations observed in
+the final project.
+
+\section{Conclusion}
+Summarize the final integrated design, the detection and CNN implementation
+status, the shared-memory contribution, and the strongest verified
+performance and correctness results. State the main remaining limitation
+without presenting planned work as completed work.
+
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+\todo{acknowledge supervisors, laboratory support, and any other assistance}
+
+\begin{thebibliography}{9}
+\bibitem{pan-tompkins}
+J. Pan and W. J. Tompkins, ``A real-time QRS detection algorithm,''
+\emph{IEEE Transactions on Biomedical Engineering}, vol. BME-32, no. 3,
+pp. 230--236, 1985. \todo{verify citation details and add DOI}
+
+\bibitem{mitbih}
+G. B. Moody and R. G. Mark, ``The impact of the MIT-BIH Arrhythmia Database,''
+\emph{IEEE Engineering in Medicine and Biology Magazine}, vol. 20, no. 3,
+pp. 45--50, 2001. \todo{verify citation details and add DOI}
+
+\bibitem{picorv32}
+YosysHQ, ``PicoRV32: A Size-Optimized RISC-V CPU.''
+\url{https://github.com/YosysHQ/picorv32}. Accessed: \today.
+
+\bibitem{project}
+T. Nimesh, ``Hardware Accelerator for a Binary ECG Classification CNN,''
+project source code and results log.
+\url{https://github.com/TharushaNimesh22/Hardware-Accelerator-for-a-Binary-ECG-Classification-CNN}.
+
+\bibitem{architecture}
+Project architecture diagram, ``arch\_with\_cnn\_accel.pdf,'' supplied project
+document. \todo{replace with a stable report appendix or repository link if
+appropriate}
+\end{thebibliography}
+
+\appendix
+\section{Register Map}
+\todo{add register offsets, access type, reset values, and bit definitions for
+the CPU, detection accelerator, and CNN accelerator}
+
+\section{UART Protocol}
+\todo{add the final framing, command/response examples, checksum, and error
+recovery behavior}
+
+\section{Additional Results}
+Place extended CSV excerpts, per-record metrics, simulation waveforms, and
+additional Quartus resource tables here.
+
+\end{document}

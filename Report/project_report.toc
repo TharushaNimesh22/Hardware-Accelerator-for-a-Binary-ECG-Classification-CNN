@@ -1,0 +1,40 @@
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Objectives}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Project scope}{1}{subsection.1.2}%
+\contentsline {section}{\numberline {2}System Requirements and Design Choices}{1}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Functional requirements}{1}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Performance and integration requirements}{1}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Design choices}{2}{subsection.2.3}%
+\contentsline {section}{\numberline {3}ECG Data and Processing Algorithms}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Dataset and sample preparation}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}QRS detection algorithm}{2}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Beat classification algorithm}{2}{subsection.3.3}%
+\contentsline {section}{\numberline {4}SoC Architecture and Shared Memory}{3}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Top-level architecture}{3}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Processor, memories, and memory map}{3}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Shared-memory access and arbitration}{4}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Pan--Tompkins Detection Accelerator}{4}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Microarchitecture}{4}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}CPU interaction}{4}{subsection.5.2}%
+\contentsline {section}{\numberline {6}CNN Beat-Classification Accelerator}{4}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Microarchitecture}{4}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}CPU interface and control}{4}{subsection.6.2}%
+\contentsline {section}{\numberline {7}UART Data Transfer and Board Demonstration}{5}{section.7}%
+\contentsline {section}{\numberline {8}Implementation}{5}{section.8}%
+\contentsline {subsection}{\numberline {8.1}FPGA platform and tool flow}{5}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Resource utilization}{5}{subsection.8.2}%
+\contentsline {section}{\numberline {9}Verification and Evaluation Method}{5}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Verification strategy}{5}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Performance measurement}{6}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Results}{6}{section.10}%
+\contentsline {subsection}{\numberline {10.1}CNN software self-test}{6}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}ECG detection performance}{6}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Beat and rhythm summary}{7}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}End-to-end system performance}{7}{subsection.10.4}%
+\contentsline {section}{\numberline {11}Discussion}{7}{section.11}%
+\contentsline {section}{\numberline {12}Limitations and Future Work}{8}{section.12}%
+\contentsline {section}{\numberline {13}Conclusion}{8}{section.13}%
+\contentsline {section}{Acknowledgments}{8}{section*.2}%
+\contentsline {section}{\numberline {A}Register Map}{8}{appendix.A}%
+\contentsline {section}{\numberline {B}UART Protocol}{9}{appendix.B}%
+\contentsline {section}{\numberline {C}Additional Results}{9}{appendix.C}%
